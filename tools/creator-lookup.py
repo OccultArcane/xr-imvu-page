@@ -16,12 +16,13 @@ URL, and a ready-to-paste <li> block with the card's brackets, classes and img
 attributes already in place.
 
 The card shows that URL directly; no copy of the portrait is shipped beside the
-page, so there is no stale picture for a newer one to be swapped over. When the
-profile hands back a picture that does not carry the member id — a Snap photo
-doesn't — the member record (`api.imvu.com/user/user-<id>`) is asked for the
-picture that account shows now, the same read `tools/refresh-creators.py` makes;
-only when the record has nothing does the id-addressable
-`image_avatar.php?cid=` endpoint take over.
+page, so there is no stale picture for a newer one to be swapped over. A Snap
+photo carries no member id in its name and is still used as it is, because it
+comes from that creator's own portrait block; for any other picture with no id
+the member record (`api.imvu.com/user/user-<id>`) is asked for the picture that
+account shows now, the same read `tools/refresh-creators.py` makes; only when
+the record has nothing does the id-addressable `image_avatar.php?cid=` endpoint
+take over.
 
 `--insert` drops the card at the end of the creator row in index.html; if the
 creator is already there it says so and leaves the file untouched.
@@ -68,6 +69,10 @@ MEMBER_ID = re.compile(r"olstatus_(\d+)_")
 # a profile that renders no portrait block still names its member on every link
 # that would open a chat with them
 RECIPIENT_ID = re.compile(r"recipient_id=(\d+)")
+# a photo the creator uploaded: its filename carries no member id, so it cannot
+# be tied to a card by name alone, but the portrait block it is read from is that
+# creator's own -- and `tools/refresh-creators.py` writes this same URL
+SNAP = re.compile(r"/userpics/Snap_[^/]+\.(?:gif|jpe?g|png)$", re.IGNORECASE)
 SHOP_NAME = re.compile(r"Visit (.+?)'s Homepage")
 CARD_SPLIT = re.compile(r'(?=<div class="widget-product-wide)')
 CARD_TITLE = re.compile(r'title="([^"]*)"')
@@ -123,12 +128,18 @@ def card_picture(mid, picture, named=record_picture):
 
     The profile's own picture is already the creator's current one, and an
     animated avatar comes back as a .gif that keeps moving, so it is used as-is.
-    A picture carrying no member id -- a Snap photo never does -- is asked about
-    at the member record, which names the picture the account shows now; only
-    when that has nothing does the id endpoint take over, and a picture found to
-    belong to someone else lands there too rather than being shown.
+    A Snap photo the profile hands back is used as it is: it comes from that
+    creator's own portrait block, and going to the record for it would swap a
+    direct file for the resizer's long URL of the same bytes. Any other picture
+    with no member id is asked about at the member record, which names the
+    picture the account shows now; only when that has nothing does the id
+    endpoint take over, and a picture found to belong to someone else lands
+    there too rather than being shown.
     """
     if picture_id(picture) == mid:
+        return picture
+
+    if SNAP.search(picture):
         return picture
 
     try:

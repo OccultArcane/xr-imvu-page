@@ -14,6 +14,7 @@ URL as text, so these feed it the shapes IMVU returns.
 """
 
 import importlib.util
+import io
 import os
 import unittest
 import urllib.error
@@ -25,6 +26,10 @@ GIF = "https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/av
 JPG = "https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/%s_16374717496ae390cee7cca.jpg"
 CID = "https://www.imvu.com/catalog/image_avatar.php?cid=%s"
 SNAP = "https://userimages01-akm.imvu.com/userdata/45/20/49/47/userpics/Snap_IvOqnYTnrE2021497658.jpg"
+# the shape the member record hands back: the same picture, percent-encoded
+# behind IMVU's resizer, which the Snap rule above cannot see
+RESIZED = ("https://webasset-akm.imvu.com/resized_image/duserimages/s300x300/tpreserve/"
+           "i%2Fuserdata%2F45%2F20%2F49%2F47%2Fuserpics%2FSnap_IvOqnYTnrE2021497658.jpg")
 
 
 def load():
@@ -57,18 +62,34 @@ class ChoosingWhatTheCardShows(unittest.TestCase):
     def test_this_creators_still_picture_is_used_as_is(self):
         self.assertEqual(self.module.card_picture("114942714", JPG % "114942714"), JPG % "114942714")
 
-    def test_a_snap_photo_uses_the_picture_the_record_names(self):
-        # a Snap URL carries no id, so it cannot be followed back; the record
-        # names the picture the account shows now, animation included
+    def test_a_snap_photo_the_profile_hands_back_is_used_as_is(self):
+        # it comes from that creator's own portrait block, so the direct file is
+        # kept rather than replaced by the record's resizer URL of the same bytes
+        def named(_mid):
+            raise AssertionError("the record was asked for a picture the profile already showed")
+
+        self.assertEqual(self.module.card_picture("119374898", SNAP, named=named), SNAP)
+
+    def test_it_writes_the_same_url_the_refresh_does_for_a_snap_photo(self):
+        # the two tools have to put the same picture on the same card
+        refresh = self.module.refresh_creators()
+        card = {"name": "chokinglotus", "shop": "272737258", "src": CID % "272737258", "markup": ""}
+        from_refresh = refresh.resolve(card, opener=lambda _url: PAGE % (PORTRAIT % SNAP))
+
+        self.assertEqual(self.module.card_picture("272737258", SNAP), from_refresh)
+
+    def test_a_picture_without_an_id_uses_the_picture_the_record_names(self):
+        # the resizer's encoded form carries no id the tool can read, so the
+        # record is asked what the account shows -- animation included
         self.assertEqual(
-            self.module.card_picture("119374898", SNAP, named=lambda _mid: GIF % "119374898"),
+            self.module.card_picture("119374898", RESIZED, named=lambda _mid: GIF % "119374898"),
             GIF % "119374898",
         )
 
     def test_a_picture_without_an_id_falls_back_to_the_id_endpoint(self):
         # when the record names nothing either, the static endpoint is left
         self.assertEqual(
-            self.module.card_picture("119374898", SNAP, named=lambda _mid: None),
+            self.module.card_picture("119374898", RESIZED, named=lambda _mid: None),
             CID % "119374898",
         )
 
@@ -94,7 +115,7 @@ class ChoosingWhatTheCardShows(unittest.TestCase):
             asked.append(mid)
             return None
 
-        self.module.card_picture("119374898", SNAP, named=named)
+        self.module.card_picture("119374898", RESIZED, named=named)
 
         self.assertEqual(asked, ["119374898"])
 
@@ -112,7 +133,7 @@ class ChoosingWhatTheCardShows(unittest.TestCase):
             raise OSError("offline")
 
         self.assertEqual(
-            self.module.card_picture("119374898", SNAP, named=broken),
+            self.module.card_picture("119374898", RESIZED, named=broken),
             CID % "119374898",
         )
 
@@ -186,13 +207,18 @@ class ReadingAMember(unittest.TestCase):
         self.assertIn("no member id", str(caught.exception))
 
     def test_a_missing_member_is_reported_as_such(self):
+        # the synthetic error holds a response, so it is closed afterwards rather
+        # than left for the interpreter to clean up mid-run
+        error = urllib.error.HTTPError("u", 404, "Not Found", {}, io.BytesIO(b""))
+
         def missing(_url):
-            raise urllib.error.HTTPError("u", 404, "Not Found", {}, None)
+            raise error
 
         with self.assertRaises(LookupError) as caught:
             self.module.member("nobody", opener=missing, named=lambda _mid: None)
 
         self.assertIn("no member by that name", str(caught.exception))
+        error.close()
 
     def test_a_page_that_is_not_an_avatar_page_is_reported(self):
         with self.assertRaises(LookupError) as caught:
