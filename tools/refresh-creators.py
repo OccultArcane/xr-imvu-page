@@ -9,13 +9,17 @@ link -- no copy is shipped, so nothing stale sits in the page. The catch is that
 the pictures are not addressable by id alone: they live on the creator's own
 avatar page, as the portrait it shows (`avatars/<id>_<token>.gif` for an
 animation, a `Snap_...` photo for anything uploaded) or, failing that, as a file
-in its thumbnail strip. `catalog/image_avatar.php?cid=<id>` is addressable by id
-but always answers with a static 80x110 JPEG, so it is the last resort rather
-than the source. This resolves each id back to a picture and rewrites `src` only
-where it has actually moved.
+in its thumbnail strip. A profile that renders no portrait block at all still
+has a record (`api.imvu.com/user/user-<id>`) whose `thumbnail_url` names the
+picture it shows now, animation included.
+`catalog/image_avatar.php?cid=<id>` is addressable by id but always answers with
+a static 80x110 JPEG, so it is the last resort rather than the source. This
+resolves each id back to a picture and rewrites `src` only where it has actually
+moved.
 """
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -27,6 +31,17 @@ INDEX = os.path.join(ROOT, "index.html")
 
 AVATAR_PAGE = "https://avatars.imvu.com/{name}"
 AVATAR_IMAGE = "https://www.imvu.com/catalog/image_avatar.php?cid={mid}"
+# the member record IMVU serves without a login: it names the picture the account
+# shows now, whether that is an uploaded photo or an animation
+USER_URL = "https://api.imvu.com/user/user-{mid}"
+
+# `thumbnail_url` comes back through IMVU's resizer, which percent-encodes the
+# whole path behind this prefix. The picture itself lives where that path points,
+# so it is decoded and addressed directly when it is a `catalog/` file (where the
+# host is known); anything else -- a Snap photo's userdata path -- keeps the
+# resizer's own URL, which serves the identical bytes.
+RESIZED = "https://webasset-akm.imvu.com/resized_image/duserimages/"
+PICTURE_HOST = "https://userimages-akm.imvu.com/"
 
 HEADERS = {
     "User-Agent": (
@@ -107,6 +122,41 @@ def picture_for(mid, page):
     )
 
 
+def api_picture(mid, opener=fetch):
+    """The picture IMVU's own record names for this member, or None.
+
+    `thumbnail_url` is IMVU's resized copy of whatever the account shows right
+    now -- animation and all -- and it is there even for a profile whose avatar
+    page renders no portrait block at all, which no amount of page scraping can
+    get past.
+    """
+    try:
+        payload = json.loads(opener(USER_URL.format(mid=mid)))
+    except Exception:
+        return None
+
+    denormalized = payload.get("denormalized") or {}
+    entry = denormalized.get(payload.get("id"))
+    if entry is None and denormalized:
+        entry = next(iter(denormalized.values()))
+    data = (entry or {}).get("data") or {}
+    shown = (data.get("thumbnail_url") or "").strip()
+    return original_file(shown) if shown else None
+
+
+def original_file(shown):
+    """The file a resizer URL points at, when the path says where it lives."""
+    if not shown.startswith(RESIZED):
+        return shown
+    path = urllib.parse.unquote(shown[len(RESIZED):])
+    path = path.split("/tpreserve/", 1)[-1]
+    if path.startswith("i/"):
+        path = path[2:]
+    if path.startswith("catalog/"):
+        return PICTURE_HOST + path
+    return shown
+
+
 def cards(html):
     """Every card in the row, as the name, shop id, picture and markup it has."""
     row = LIST.search(html)
@@ -130,10 +180,11 @@ def cards(html):
 def resolve(card, opener=fetch, ping=alive):
     """The URL this card's picture should point at, following its id.
 
-    A file on the creator's own page wins. Failing that, an animation the card
-    already has is kept while it still answers: the id endpoint's JPEG is static,
-    so falling back to it would trade a working animation for a still picture.
-    Only when neither exists does that JPEG take over.
+    The picture the profile itself shows wins. Failing that -- a profile that
+    renders no portrait block -- the member record names the current picture.
+    Then an animation the card already has is kept while it still answers: the id
+    endpoint's JPEG is static, so falling back to it would trade a working
+    animation for a still picture. Only when none of those exist does it take over.
     """
     try:
         page = opener(AVATAR_PAGE.format(name=urllib.parse.quote(card["name"])))
@@ -143,6 +194,11 @@ def resolve(card, opener=fetch, ping=alive):
     found = picture_for(card["shop"], page)
     if found:
         return found
+
+    # the page rendered nothing to read: the record still says what they show
+    named = api_picture(card["shop"], opener)
+    if named:
+        return named
 
     if card["src"].lower().endswith(".gif") and ping(card["src"]):
         return card["src"]

@@ -8,6 +8,7 @@ beats a still one, and an animation that still works is never downgraded.
 """
 
 import importlib.util
+import json
 import os
 import unittest
 
@@ -129,6 +130,78 @@ class ChoosingWhatACardShows(unittest.TestCase):
             raise OSError("offline")
 
         self.assertEqual(self.module.resolve(card, opener=broken), STILL % "345204947")
+
+
+    def test_the_record_names_the_picture_when_the_page_shows_none(self):
+        # Numen's avatar page renders no portrait block, but the member record
+        # still names the animation they show now -- newer than the one on the
+        # card, which is why it is not simply kept because it still answers
+        resized = ("https://webasset-akm.imvu.com/resized_image/duserimages/s300x300/tpreserve/"
+                   "i%2Fcatalog%2Favatars%2F179356122_6887884746b1647df32a06.gif")
+        file_itself = "https://userimages-akm.imvu.com/catalog/avatars/179356122_6887884746b1647df32a06.gif"
+        card = entry("Numen", "179356122", GIF % ("179356122", "ddd"))
+        page = self.page("<html></html>")
+
+        def opener(url):
+            return self.record(resized) if url == self.module.USER_URL.format(mid="179356122") else page(url)
+
+        # the resizer names the file; the card shows the file, not the resizer
+        self.assertEqual(self.module.resolve(card, opener=opener), file_itself)
+
+    def test_an_unreadable_record_leaves_a_working_animation_alone(self):
+        card = entry("Numen", "179356122", GIF % ("179356122", "ddd"))
+
+        kept = self.module.resolve(
+            card, opener=self.page("<html></html>"), ping=lambda _u: True
+        )
+
+        self.assertEqual(kept, GIF % ("179356122", "ddd"))
+
+    def test_a_record_with_no_picture_falls_through_to_the_id_endpoint(self):
+        card = entry("Numen", "179356122", STILL % "179356122")
+
+        def opener(url):
+            if url.startswith("https://api.imvu.com/"):
+                return self.record("")
+            return "<html></html>"
+
+        self.assertEqual(self.module.resolve(card, opener=opener), STILL % "179356122")
+
+    def record(self, thumb):
+        """A member record as IMVU serves it, cut down to the field read."""
+        url = "https://api.imvu.com/user/user-179356122"
+        return json.dumps({
+            "status": "success",
+            "id": url,
+            "denormalized": {url: {"data": {"username": "Numen", "thumbnail_url": thumb}}},
+        })
+
+
+class NamingTheFileBehindAResizedURL(unittest.TestCase):
+    def setUp(self):
+        self.module = load()
+
+    def test_a_catalog_file_is_addressed_directly(self):
+        resized = ("https://webasset-akm.imvu.com/resized_image/duserimages/s300x300/tpreserve/"
+                   "i%2Fcatalog%2Fincludes%2Fmodules%2Fphpbb2%2Fimages%2Favatars%2F179356122_6887.gif")
+
+        self.assertEqual(
+            self.module.original_file(resized),
+            "https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/179356122_6887.gif",
+        )
+
+    def test_a_snap_photo_keeps_the_resizer_url(self):
+        # its userdata path does not say which userimages host holds the file,
+        # and the resizer serves the identical bytes anyway
+        resized = ("https://webasset-akm.imvu.com/resized_image/duserimages/s300x300/tpreserve/"
+                   "i%2Fuserdata%2F72%2F73%2F72%2F58%2Fuserpics%2FSnap_KGcPUJPxLH1867225575.jpg")
+
+        self.assertEqual(self.module.original_file(resized), resized)
+
+    def test_anything_else_is_left_alone(self):
+        plain = "https://userimages-akm.imvu.com/catalog/avatars/119374898_abc.gif"
+
+        self.assertEqual(self.module.original_file(plain), plain)
 
 
 class RewritingThePage(unittest.TestCase):

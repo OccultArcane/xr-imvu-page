@@ -19,6 +19,7 @@ deliberately crossed, to prove the check fails when it should.
 import os
 import re
 import unittest
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, "index.html")
@@ -46,6 +47,9 @@ SNAP = re.compile(r"/userpics/Snap_[^/]+\.(?:gif|jpe?g|png)$", re.IGNORECASE)
 
 def picture_id(url):
     """The member id the picture belongs to, or '' when the URL has none."""
+    # a resizer URL percent-encodes the whole path, so the filename is only a
+    # filename once decoded
+    url = urllib.parse.unquote(url)
     found = CID.search(url)
     if found:
         return found.group(1)
@@ -97,7 +101,7 @@ def problems(html):
             )
 
         picture = picture_id(card["src"])
-        if not picture and not SNAP.search(card["src"]):
+        if not picture and not SNAP.search(urllib.parse.unquote(card["src"])):
             trouble.append(
                 "%s: the picture URL carries no member id (%s)" % (where, card["src"])
             )
