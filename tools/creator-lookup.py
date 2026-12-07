@@ -17,8 +17,10 @@ attributes already in place.
 The card shows that URL directly; no copy of the portrait is shipped beside the
 page, so there is no stale picture for a newer one to be swapped over. When the
 profile hands back a picture that does not carry the member id — a Snap photo
-doesn't — the id-addressable `image_avatar.php?cid=` endpoint is used instead, so
-`tools/refresh-creators.py` can still follow the card.
+doesn't — the member record (`api.imvu.com/user/user-<id>`) is asked for the
+picture that account shows now, the same read `tools/refresh-creators.py` makes;
+only when the record has nothing does the id-addressable
+`image_avatar.php?cid=` endpoint take over.
 
 `--insert` drops the card at the end of the creator row in index.html; if the
 creator is already there it says so and leaves the file untouched.
@@ -29,6 +31,7 @@ not be read or is not a member.
 
 import argparse
 import html
+import importlib.util
 import os
 import re
 import sys
@@ -86,16 +89,51 @@ def picture_id(url):
     return named.group(1) if named else ""
 
 
-def card_picture(mid, picture):
+_RECORD = None
+
+
+def refresh_creators():
+    """The refresh tool, loaded once, so its record read is this one too.
+
+    The fallback below has to be the same read the hourly refresh makes, or the
+    two tools would resolve the same creator to different pictures.
+    """
+    global _RECORD
+    if _RECORD is None:
+        spec = importlib.util.spec_from_file_location(
+            "refresh_creators", os.path.join(ROOT, "tools", "refresh-creators.py")
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _RECORD = module
+    return _RECORD
+
+
+def record_picture(mid):
+    """The picture IMVU's member record names for this member, or None."""
+    return refresh_creators().api_picture(mid)
+
+
+def card_picture(mid, picture, named=record_picture):
     """The URL the card shows, given the picture the profile handed back.
 
     The profile's own picture is already the creator's current one, and an
     animated avatar comes back as a .gif that keeps moving, so it is used as-is.
-    A picture carrying no member id -- or somebody else's -- cannot be followed
-    back to this creator by the refresh, so the id endpoint takes its place.
+    A picture carrying no member id -- a Snap photo never does -- is asked about
+    at the member record, which names the picture the account shows now; only
+    when that has nothing does the id endpoint take over, and a picture found to
+    belong to someone else lands there too rather than being shown.
     """
     if picture_id(picture) == mid:
         return picture
+
+    try:
+        found = named(mid) if named else None
+    except Exception:
+        found = None
+    if found:
+        return found
+
     return AVATAR_IMAGE.format(mid=mid)
 
 
@@ -247,8 +285,10 @@ def main():
     src = card_picture(mid, picture)
     if src == picture:
         print("picture   %s" % picture)
+    elif src.startswith(AVATAR_IMAGE.split("?")[0]):
+        print("picture   %s (neither the profile's picture nor the member record names one, so the card uses this)" % src)
     else:
-        print("picture   %s (the profile's own carries no member id, so the card uses this)" % src)
+        print("picture   %s (the profile's own picture carries no member id, so the card uses the record's)" % src)
 
     link = SHOP_URL.format(mid=mid) if owns_shop else AVATAR_PAGE.format(name=urllib.parse.quote(name))
     markup = card(name, link, src)
