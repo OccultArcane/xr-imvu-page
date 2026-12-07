@@ -16,6 +16,7 @@ URL as text, so these feed it the shapes IMVU returns.
 import importlib.util
 import os
 import unittest
+import urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "tools", "creator-lookup.py")
@@ -122,6 +123,82 @@ class ChoosingWhatTheCardShows(unittest.TestCase):
         self.assertIs(default, self.module.record_picture)
         self.assertIs(self.module.refresh_creators().api_picture, self.module.refresh_creators().api_picture)
         self.assertTrue(callable(self.module.refresh_creators().api_picture))
+
+
+PAGE = '<html><body><p>My avatar page</p>%s</body></html>'
+PORTRAIT = '<div id="avBigPic"><a href="#"><img alt="avatar picture" src="%s"></a></div></table>'
+CHAT_LINK = '<a href="https://www.imvu.com/catalog/web_send_message_widget.php?recipient_id=%s">Send message</a>'
+
+
+class ReadingAMember(unittest.TestCase):
+    def setUp(self):
+        self.module = load()
+
+    def page(self, html):
+        return lambda _url: PAGE % html
+
+    def test_the_portrait_block_is_still_read_first(self):
+        def named(_mid):
+            raise AssertionError("the record was asked even though the page shows a picture")
+
+        mid, picture = self.module.member(
+            "chokinglotus",
+            opener=self.page(PORTRAIT % SNAP + CHAT_LINK % "272737258"),
+            named=named,
+        )
+
+        self.assertEqual((mid, picture), ("272737258", SNAP))
+
+    def test_a_page_with_no_portrait_block_takes_the_record_picture(self):
+        # Numen's page: no avBigPic, no olstatus marker, but the chat link still
+        # names the member, so the record can be asked about the right id
+        mid, picture = self.module.member(
+            "Numen",
+            opener=self.page(CHAT_LINK % "179356122"),
+            named=lambda mid: GIF % mid,
+        )
+
+        self.assertEqual((mid, picture), ("179356122", GIF % "179356122"))
+
+    def test_the_record_is_asked_about_the_member_the_page_names(self):
+        asked = []
+
+        def named(mid):
+            asked.append(mid)
+            return GIF % "179356122"
+
+        self.module.member("Numen", opener=self.page(CHAT_LINK % "179356122"), named=named)
+
+        self.assertEqual(asked, ["179356122"])
+
+    def test_no_picture_anywhere_is_reported(self):
+        with self.assertRaises(LookupError) as caught:
+            self.module.member(
+                "Numen", opener=self.page(CHAT_LINK % "179356122"), named=lambda _mid: None
+            )
+
+        self.assertIn("names none", str(caught.exception))
+
+    def test_a_page_with_no_member_id_at_all_is_reported(self):
+        with self.assertRaises(LookupError) as caught:
+            self.module.member("ghost", opener=self.page("<p>nothing here</p>"), named=lambda _mid: None)
+
+        self.assertIn("no member id", str(caught.exception))
+
+    def test_a_missing_member_is_reported_as_such(self):
+        def missing(_url):
+            raise urllib.error.HTTPError("u", 404, "Not Found", {}, None)
+
+        with self.assertRaises(LookupError) as caught:
+            self.module.member("nobody", opener=missing, named=lambda _mid: None)
+
+        self.assertIn("no member by that name", str(caught.exception))
+
+    def test_a_page_that_is_not_an_avatar_page_is_reported(self):
+        with self.assertRaises(LookupError) as caught:
+            self.module.member("nobody", opener=lambda _url: "<html>blocked</html>", named=lambda _mid: None)
+
+        self.assertIn("not an avatar page", str(caught.exception))
 
 
 class TheCardItPrints(unittest.TestCase):

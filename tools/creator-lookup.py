@@ -5,7 +5,8 @@ Adding a card by hand means hunting three separate IMVU pages for a manufacturer
 id, a shop link and a picture, and the picture is the easy one to get wrong: the
 avatar page also carries a strip of *other* members' thumbnails, so grabbing
 "the first picture" puts a stranger's face on the card. This script reads the
-member's own profile picture — the `avBigPic` image — and nothing else.
+member's own profile picture — the `avBigPic` image — and, for a profile that
+renders no such block at all, the picture the member record names.
 
     python tools/creator-lookup.py scissors
     python tools/creator-lookup.py scissors --insert    # and add the card to index.html
@@ -64,6 +65,9 @@ HEADERS = {
 BIG_PIC_BLOCK = re.compile(r'id="avBigPic"(.*?)(?:id="avFriends"|</table>)', re.S)
 BIG_PIC_IMG = re.compile(r'<img[^>]+src="(https?://[^\"]+)"')
 MEMBER_ID = re.compile(r"olstatus_(\d+)_")
+# a profile that renders no portrait block still names its member on every link
+# that would open a chat with them
+RECIPIENT_ID = re.compile(r"recipient_id=(\d+)")
 SHOP_NAME = re.compile(r"Visit (.+?)'s Homepage")
 CARD_SPLIT = re.compile(r'(?=<div class="widget-product-wide)')
 CARD_TITLE = re.compile(r'title="([^"]*)"')
@@ -137,10 +141,17 @@ def card_picture(mid, picture, named=record_picture):
     return AVATAR_IMAGE.format(mid=mid)
 
 
-def member(name):
-    """The member id and their own profile picture, from their avatar page."""
+def member(name, opener=fetch, named=record_picture):
+    """The member id and their own profile picture.
+
+    The picture comes from the avatar page's own portrait block. Some profiles
+    render no such block -- and then the rest of the page is a strip of other
+    members, so taking "the first picture" from it is how a stranger ends up on
+    the card. Those profiles fall back to the member record instead, which names
+    the picture the account shows now.
+    """
     try:
-        page = fetch(AVATAR_PAGE.format(name=urllib.parse.quote(name)))
+        page = opener(AVATAR_PAGE.format(name=urllib.parse.quote(name)))
     except urllib.error.HTTPError as error:
         if error.code == 404:
             raise LookupError("no member by that name (IMVU returned 404)")
@@ -148,20 +159,25 @@ def member(name):
     if "My avatar page" not in page:
         raise LookupError("that page is not an avatar page")
 
-    # without this block there is nothing safe to read: the rest of the page is
-    # a strip of other members, and taking "the first picture" from it is how a
-    # stranger ends up on the card
     block = BIG_PIC_BLOCK.search(page)
-    if not block:
-        raise LookupError("%s's page has no profile picture block this tool can read" % name)
-    window = block.group(1)
+    window = block.group(1) if block else ""
     picture = BIG_PIC_IMG.search(window)
-    if not picture:
-        raise LookupError("%s has no profile picture set" % name)
 
     mid = MEMBER_ID.search(window) or MEMBER_ID.search(page)
     if not mid:
+        # no portrait block means no olstatus marker either, but the links that
+        # open a chat with this member carry the same number
+        mid = RECIPIENT_ID.search(page)
+    if not mid:
         raise LookupError("%s has no member id on their page" % name)
+
+    if not picture:
+        named_picture = named(mid.group(1))
+        if not named_picture:
+            raise LookupError(
+                "%s's page has no picture this tool can read, and the member record names none" % name
+            )
+        return mid.group(1), named_picture
 
     return mid.group(1), picture.group(1)
 
