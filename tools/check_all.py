@@ -3,9 +3,15 @@
 
     python tools/check_all.py
 
-Cheapest first, the local D1 harness last because it starts wrangler and a
+Cheapest first: the working tree's line endings (one `git ls-files --eol` call),
+then the suites, the local D1 harness last because it starts wrangler and a
 database. Each suite's output is captured: a passing suite prints one line, a
 failing one prints its output and stops the run, so the exit status is the answer.
+
+The line-ending check is here rather than in a suite of its own because it reads
+the repo, not the code: a writer that opens a repo file in text mode on Windows,
+or an editor that saves one with CRLF, is caught on the next run instead of on
+the next staging.
 """
 
 import os
@@ -31,6 +37,41 @@ SUITES = [
 ]
 
 
+def line_endings():
+    """(checked, offenders, error) for the tracked text files in the working tree.
+
+    Git decides what is text -- `.gitattributes` marks the pictures and fonts
+    `binary` -- and `git ls-files --eol` reports each file's endings in the index
+    and in the working copy. A writer that opens a repo file in text mode on
+    Windows, or an editor that saves one with CRLF, puts CRLF back; nothing else
+    in this run would notice until the file was next staged and git rewrote it.
+    """
+    completed = subprocess.run(
+        ["git", "ls-files", "--eol"], cwd=ROOT, capture_output=True, text=True, errors="replace"
+    )
+    if completed.returncode != 0:
+        return 0, [], "git ls-files --eol exited %d: %s" % (
+            completed.returncode, completed.stderr.strip()
+        )
+
+    checked, offenders = 0, []
+    for line in completed.stdout.splitlines():
+        if "\t" not in line:
+            continue
+        info, path = line.split("\t", 1)
+        fields = info.split()
+        if len(fields) < 2:
+            continue
+        # a picture or a font: git reports it `-text`, and its bytes are never
+        # normalised, so CRLF inside it is not a subject line
+        if fields[0] == "i/-text":
+            continue
+        checked += 1
+        if fields[1] in ("w/crlf", "w/mixed"):
+            offenders.append("%s (%s)" % (path, fields[1]))
+    return checked, offenders, ""
+
+
 def detail(name, output):
     """A short count for the summary line, from whatever each suite prints."""
     if "worker unit tests" == name:
@@ -50,6 +91,23 @@ def main():
 
     started = time.time()
     interactive = sys.stdout.isatty()
+
+    # before the suites: it costs one git call, and a file that has drifted back
+    # to CRLF is worth saying before a two-minute run
+    checked, offenders, error = line_endings()
+    if error:
+        print("  FAIL  %-20s %s" % ("line endings", error))
+        return 1
+    if offenders:
+        print("  FAIL  %-20s %d tracked text file(s) hold CRLF in the working tree" % (
+            "line endings", len(offenders)))
+        for line in offenders[:20]:
+            print("   ", line)
+        if len(offenders) > 20:
+            print("    ... and %d more" % (len(offenders) - 20))
+        print("\n  write repo files with newline=\"\\n\"; git rewrites CRLF on every staging")
+        return 1
+    print("  ok    %-20s %-10s" % ("line endings", "%d files" % checked), flush=True)
 
     for name, command in SUITES:
         if interactive:
@@ -71,7 +129,7 @@ def main():
         count = detail(name, output)
         print("%s  ok    %-20s %-10s %5.1fs" % ("\r" if interactive else "", name, count, took), flush=True)
 
-    print("\nall %d suites passed in %.1fs" % (len(SUITES), time.time() - started))
+    print("\nall %d checks passed in %.1fs" % (len(SUITES) + 1, time.time() - started))
     return 0
 
 
