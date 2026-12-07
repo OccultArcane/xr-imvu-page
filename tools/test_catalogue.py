@@ -17,6 +17,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "tools", "list-products.py")
+REFRESH = os.path.join(ROOT, "tools", "refresh-products.py")
 
 
 def card(pid, name):
@@ -98,6 +99,45 @@ class WalkingTheShop(unittest.TestCase):
     def test_an_empty_shop_writes_nothing(self):
         self.module.sys.argv = ["list-products.py", "--out", os.devnull, "--quiet"]
         self.assertEqual(self.module.main(), 1)
+
+
+class WrittenWithLfEndings(unittest.TestCase):
+    """Both catalogue writers put a file in the repo, so both write LF."""
+
+    def temporary(self):
+        handle, path = tempfile.mkstemp(suffix=".json")
+        os.close(handle)
+        self.addCleanup(os.unlink, path)
+        return path
+
+    def test_list_products_writes_lf(self):
+        module = load()
+        module.shop.fetch = lambda url: card("111", "xr one")
+        module.time.sleep = lambda _s: None
+        path = self.temporary()
+
+        module.sys.argv = ["list-products.py", "--out", path, "--quiet", "--delay", "0"]
+        self.assertEqual(module.main(), 0)
+
+        with open(path, "rb") as handle:
+            raw = handle.read()
+
+        self.assertNotIn(b"\r\n", raw, "text mode on Windows would put CRLF in the repo")
+        self.assertEqual([p["id"] for p in json.loads(raw.decode("utf-8"))], ["111"])
+
+    def test_the_hourly_refresh_writes_lf(self):
+        spec = importlib.util.spec_from_file_location("refresh_products", REFRESH)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.JSON_PATH = self.temporary()
+
+        module.write_json([{"id": "111", "name": "xr one", "price": 724}])
+
+        with open(module.JSON_PATH, "rb") as handle:
+            raw = handle.read()
+
+        self.assertNotIn(b"\r\n", raw, "text mode on Windows would put CRLF in the repo")
+        self.assertEqual(json.loads(raw.decode("utf-8"))[0]["id"], "111")
 
 
 if __name__ == "__main__":

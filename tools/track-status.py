@@ -257,7 +257,10 @@ def read_current():
 def write_status(payload):
     """Swap the file in whole, so the page never reads half a document."""
     temporary = JSON_PATH + ".tmp"
-    with open(temporary, "w", encoding="utf-8") as handle:
+    # newline="\n" because the file lives in the repo: written in text mode on
+    # Windows it comes back CRLF every poll, and git rewrites the endings on
+    # staging every time it changes
+    with open(temporary, "w", encoding="utf-8", newline="\n") as handle:
         json.dump(payload, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     os.replace(temporary, JSON_PATH)

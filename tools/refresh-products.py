@@ -210,7 +210,9 @@ def build_thumbnail(card, previous):
 def write_json(items):
     """Write beside the real file and swap it in, so a page never reads half a list."""
     temporary = JSON_PATH + ".tmp"
-    with open(temporary, "w", encoding="utf-8") as handle:
+    # LF wherever it runs: the file is in the repo, and text mode on Windows
+    # would hand git a CRLF file to rewrite on every staging
+    with open(temporary, "w", encoding="utf-8", newline="\n") as handle:
         json.dump(items, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     os.replace(temporary, JSON_PATH)

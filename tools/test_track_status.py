@@ -421,5 +421,35 @@ class ServeDenyList(unittest.TestCase):
             self.assertTrue(self.refused(path), path)
 
 
+class WritingTheFile(unittest.TestCase):
+    """status.json lives in the repo, so a Windows write must not add CRLF."""
+
+    def test_status_json_is_written_with_lf_endings(self):
+        harness = Harness()
+
+        harness.track.write_status(
+            {"status": "Offline", "source": "public", "updated_at": "2026-01-01T00:00:00Z"}
+        )
+
+        with open(harness.track.JSON_PATH, "rb") as handle:
+            raw = handle.read()
+
+        # text mode on Windows turns every \n into \r\n, and git then rewrites the
+        # whole file on the next staging
+        self.assertNotIn(b"\r\n", raw, "the file came back CRLF")
+        self.assertTrue(raw.endswith(b"\n"), "a trailing newline is still written")
+        self.assertEqual(json.loads(raw.decode("utf-8"))["status"], "Offline")
+
+    def test_the_poll_that_writes_it_leaves_lf_on_disk(self):
+        harness = Harness()
+
+        harness.poll()
+
+        with open(harness.track.JSON_PATH, "rb") as handle:
+            raw = handle.read()
+
+        self.assertNotIn(b"\r\n", raw, "a poll wrote CRLF")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

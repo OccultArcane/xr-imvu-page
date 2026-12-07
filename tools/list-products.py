@@ -109,7 +109,9 @@ def main():
     out = args.out if os.path.isabs(args.out) else os.path.join(ROOT, args.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     temporary = out + ".tmp"
-    with open(temporary, "w", encoding="utf-8") as handle:
+    # LF wherever it runs: this file is the repo's catalogue, and text mode on
+    # Windows would hand git CRLF to rewrite on every staging
+    with open(temporary, "w", encoding="utf-8", newline="\n") as handle:
         json.dump(products, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     os.replace(temporary, out)
