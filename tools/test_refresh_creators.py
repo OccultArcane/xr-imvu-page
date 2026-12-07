@@ -17,6 +17,17 @@ SCRIPT = os.path.join(ROOT, "tools", "refresh-creators.py")
 GIF = "https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/%s_%s.gif"
 JPG = "https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/%s_%s.jpg"
 STILL = "https://www.imvu.com/catalog/image_avatar.php?cid=%s"
+# a photo uploaded from the client: no member id anywhere in the filename
+SNAP = "https://userimages01-akm.imvu.com/userdata/72/73/72/58/userpics/Snap_%s.jpg"
+
+
+def portrait_block(src, after=''):
+    """The profile's own picture block, the way the avatar page renders it.
+
+    The block is closed by the table the real page wraps it in, so the same
+    terminator is here: anything after it is the strip of other members.
+    """
+    return '<div id="avBigPic"><a href="https://secure.imvu.com/">\n<img alt="avatar picture" src="%s"></a>\n</div></table>%s' % (src, after)
 
 
 def load():
@@ -53,6 +64,26 @@ class PickingAPicture(unittest.TestCase):
         page = '<img src="%s"><img src="%s">' % (JPG % ("119374898", "aaa"), GIF % ("119374898", "bbb"))
 
         self.assertEqual(self.module.picture_for("119374898", page), GIF % ("119374898", "bbb"))
+
+    def test_the_profiles_own_portrait_is_used_even_when_it_carries_no_id(self):
+        # chokinglotus shows a Snap photo: no id in the URL, so the strip scan
+        # alone would miss it and the card would stay on the still endpoint
+        page = portrait_block(SNAP % "KGcPUJPxLH")
+
+        self.assertEqual(self.module.picture_for("272737258", page), SNAP % "KGcPUJPxLH")
+
+    def test_a_portrait_that_is_a_gif_keeps_its_animation(self):
+        page = portrait_block(GIF % ("345204947", "bbb"))
+
+        self.assertEqual(self.module.picture_for("345204947", page), GIF % ("345204947", "bbb"))
+
+    def test_the_portrait_wins_over_a_file_further_down_the_page(self):
+        # the strip below the block can still carry an old file of theirs; the
+        # picture the profile currently shows is the one in the block
+        strip = '<img src="%s">' % (GIF % ("272737258", "old"))
+        page = portrait_block(SNAP % "new", strip)
+
+        self.assertEqual(self.module.picture_for("272737258", page), SNAP % "new")
 
     def test_only_this_creators_own_file_counts(self):
         # the page carries a strip of other members: nothing of theirs is used,

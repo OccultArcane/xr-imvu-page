@@ -6,9 +6,10 @@
 
 Each card shows IMVU's own picture, addressed by the id that also drives its shop
 link -- no copy is shipped, so nothing stale sits in the page. The catch is that
-the animated avatars are not addressable by id alone: their filenames carry a
-token (`avatars/119374898_20348436876a9f21e11da5a.gif`) that only the creator's
-own avatar page shows. `catalog/image_avatar.php?cid=<id>` is addressable by id
+the pictures are not addressable by id alone: they live on the creator's own
+avatar page, as the portrait it shows (`avatars/<id>_<token>.gif` for an
+animation, a `Snap_...` photo for anything uploaded) or, failing that, as a file
+in its thumbnail strip. `catalog/image_avatar.php?cid=<id>` is addressable by id
 but always answers with a static 80x110 JPEG, so it is the last resort rather
 than the source. This resolves each id back to a picture and rewrites `src` only
 where it has actually moved.
@@ -41,8 +42,15 @@ NAME = re.compile(r'\[</span>([^<]+)<span class="creator__bracket"')
 SHOP = re.compile(r'manufacturers_id=(\d+)')
 SRC = re.compile(r'src="([^"]+)"')
 
-# the avatar page carries other members' thumbnails too, so a file is only taken
-# when its filename starts with this creator's own id
+# the picture the profile itself puts on show. It sits in this block, above the
+# strip of other members' thumbnails, and it is the creator's current choice
+# whatever its shape: an `avatars/<id>_<token>.gif` animation, or a Snap photo
+# whose filename carries no id at all
+PORTRAIT_BLOCK = re.compile(r'id="avBigPic"(.*?)(?:id="avFriends"|</table>)', re.S)
+PORTRAIT_IMG = re.compile(r'<img[^>]+src="(https?://[^"]+)"')
+
+# the rest of the page carries other members' thumbnails too, so a file there is
+# only taken when its filename starts with this creator's own id
 OWN_FILE = r'https?://[^"\'\s)]*/avatars/%s_([0-9a-f]+)\.(gif|jpg|jpeg|png)'
 
 
@@ -62,12 +70,32 @@ def alive(url):
         return False
 
 
-def picture_for(mid, page):
-    """The creator's own picture on their avatar page, an animated file first.
+def portrait(page):
+    """The picture the profile itself shows, or None when it shows none.
 
-    None means the page showed no file of theirs -- some profiles are private,
-    and some accounts upload a Snap photo that carries no id.
+    This is what a visitor sees as the creator's picture, so it is taken at its
+    word: a Snap photo is as current as a file named after the member, and both
+    arrive as absolute URLs.
     """
+    block = PORTRAIT_BLOCK.search(page)
+    if not block:
+        return None
+    image = PORTRAIT_IMG.search(block.group(1))
+    return image.group(1) if image else None
+
+
+def picture_for(mid, page):
+    """The creator's own picture on their avatar page: the portrait, then a file.
+
+    The portrait is what the profile shows, so it wins and keeps its animation
+    when it is a .gif. Failing that the page's own file of theirs is used, an
+    animated one first. None means the page showed neither -- some profiles are
+    private and render no portrait block at all.
+    """
+    shown = portrait(page)
+    if shown:
+        return shown
+
     found = re.findall(OWN_FILE % re.escape(mid), page, re.IGNORECASE)
     if not found:
         return None
