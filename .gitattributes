@@ -1,0 +1,21 @@
+# Text files are stored and checked out with LF, so what git holds, what sits in
+# the working tree and what GitHub Pages serves are the same bytes. Without this
+# the repo stored CRLF (core.autocrlf rewrote it on the way in), and every staged
+# tool file came back with a warning that its line endings would be rewritten.
+* text=auto eol=lf
+
+# Pictures and fonts are not text: never normalised, never diffed line by line.
+*.webp binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
+
+# Windows batch files have to keep CRLF to run at all, if any are ever added.
+*.bat text eol=crlf
+*.cmd text eol=crlf
