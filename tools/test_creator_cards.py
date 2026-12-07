@@ -32,9 +32,16 @@ SRC = re.compile(r'<img[^>]*?(?<![-\w])src="([^"]+)"', re.S)
 # The picture URL carries the member id in one of two ways: IMVU's own avatar
 # endpoint takes it as `?cid=`, and the older per-image filenames put it before
 # the first underscore. A card whose picture has neither cannot be matched to its
-# shop, so that counts as a failure rather than a skip.
+# shop, so that counts as a failure rather than a skip -- with one exception below.
 CID = re.compile(r"[?&]cid=(\d+)")
 FILENAME_ID = re.compile(r"^(\d+)_")
+
+# A photo the creator uploaded from the client is served from their own userpics
+# folder under a name that carries no id (`Snap_<token>.jpg`), so the two shapes
+# above cannot read it. That shape is accepted because the refresh only ever
+# writes a picture it read off that creator's own avatar page; every other
+# id-less URL is still a failure.
+SNAP = re.compile(r"/userpics/Snap_[^/]+\.(?:gif|jpe?g|png)$", re.IGNORECASE)
 
 
 def picture_id(url):
@@ -90,11 +97,11 @@ def problems(html):
             )
 
         picture = picture_id(card["src"])
-        if not picture:
+        if not picture and not SNAP.search(card["src"]):
             trouble.append(
                 "%s: the picture URL carries no member id (%s)" % (where, card["src"])
             )
-        elif picture != card["shop"]:
+        elif picture and picture != card["shop"]:
             trouble.append(
                 "%s: links to shop %s but shows member %s's picture"
                 % (where, card["shop"], picture)
@@ -190,11 +197,29 @@ class WhenACardIsCrossed(unittest.TestCase):
         self.assertTrue(any("appears twice" in line for line in trouble), trouble)
 
     def test_a_picture_without_an_id_is_reported(self):
-        # the older Snap filenames carried no id, which is why they were replaced
+        # a photo that is not the Snap shape still cannot be tied to a card
         broken = row(
             card("G59", "119374898",
-                 "https://userimages01-akm.imvu.com/userdata/45/20/49/47/userpics/Snap_IvOqnYTnrE2021497658.jpg"),
+                 "https://userimages01-akm.imvu.com/userdata/45/20/49/47/userpics/portrait.jpg"),
         )
+
+        trouble = problems(broken)
+
+        self.assertTrue(any("no member id" in line for line in trouble), trouble)
+
+    def test_a_snap_photo_is_accepted_without_an_id(self):
+        # the shape the profile shows when the creator uploads a picture: no id
+        # in the filename, but the refresh reads it off their own page
+        good = row(
+            card("chokinglotus", "272737258",
+                 "https://userimages01-akm.imvu.com/userdata/72/73/72/58/userpics/Snap_KGcPUJPxLH1867225575.jpg"),
+        )
+
+        self.assertEqual(problems(good), [])
+
+    def test_an_id_less_picture_that_is_not_a_snap_is_still_reported(self):
+        broken = row(card("G59", "119374898",
+                          "https://example.com/avatars/anonymous.jpg"))
 
         trouble = problems(broken)
 
