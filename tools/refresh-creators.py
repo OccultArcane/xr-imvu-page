@@ -55,7 +55,8 @@ HEADERS = {
 # whole link, because the rewrite works on that block and swaps only its `src`
 LIST = re.compile(r'<div class="deck"[^>]*>(.*?)</div>', re.S)
 CARD = re.compile(r'(<a class="deck__item"[^>]*>.*?</a>)', re.S)
-NAME = re.compile(r'<span class="marker">([^<]*)</span>')
+# the name sits in the marker, inside the ink span that cuts it out of the band
+NAME = re.compile(r'<span class="marker">(?:<span class="marker__ink">)?([^<]*)')
 SHOP = re.compile(r'manufacturers_id=(\d+)')
 SRC = re.compile(r'<img[^>]*?\ssrc="([^"]+)"')
 

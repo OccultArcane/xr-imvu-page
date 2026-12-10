@@ -406,9 +406,9 @@ p, h1, h2, h3 { margin: 0; }
   font-family: var(--serif);
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(48px, 6.4vw, 92px);
+  font-size: clamp(58px, 7.6vw, 110px);
   line-height: 0.78;
-  letter-spacing: -2.78px;
+  letter-spacing: -3.3px;
   color: var(--dull);
   text-transform: lowercase;
   padding-left: 0.06em;
@@ -416,12 +416,12 @@ p, h1, h2, h3 { margin: 0; }
 
 .teaser__sans {
   font-family: var(--sans);
-  font-size: clamp(44px, 6.2vw, 92px);
+  font-size: clamp(53px, 7.4vw, 110px);
   font-weight: 750;
   font-variation-settings: "wdth" 93, "wght" 750;
   font-stretch: 93%;
   line-height: 0.84;
-  letter-spacing: -3.7px;
+  letter-spacing: -4.4px;
   text-transform: uppercase;
   color: var(--text);
 }
@@ -516,7 +516,9 @@ p, h1, h2, h3 { margin: 0; }
    dust and the contours show through them. Without the script the plate and
    its letters stay as they were: ink on white.
 
-   The marker bands keep ink letters, so no plate is built for them. */
+   A marker's band is built the same way, one plate per marker. The creator
+   names keep their ink letters: their chip sits on a portrait, and a hole there
+   shows whichever picture is behind it. */
 .punch-plate {
   position: absolute;
   inset: 0;
@@ -685,7 +687,8 @@ p, h1, h2, h3 { margin: 0; }
   color: var(--text);
 }
 
-/* the highlighter: a ragged marker band, and the letters are cut out of it */
+/* the highlighter: a ragged band with the letters cut out of it, so the page
+   itself shows through the words instead of a second ink laid on the band */
 .marker {
   position: relative;
   display: inline-block;
@@ -694,7 +697,10 @@ p, h1, h2, h3 { margin: 0; }
   color: var(--ink);
 }
 
-/* the letters sit above the band, so the page shows through them, not the band */
+/* The letters keep their own box so the script can measure them; on a punched
+   marker the ink is made transparent and an SVG mask cuts the same words out of
+   the plate, so the page itself fills them. Without the script the ink stays as
+   it was: letters on the band, still legible. */
 .marker__ink { position: relative; z-index: 1; }
 
 .marker::before {
@@ -713,6 +719,29 @@ p, h1, h2, h3 { margin: 0; }
 }
 
 .is-in .marker::before { transform: scaleX(1); }
+
+/* ---------- the same plate, punched ---------- */
+/* The band becomes the SVG plate of the tab's own make, cut to the words, with
+   the ragged edge and the sweep the band had. The band itself stands down. */
+.marker.is-punched::before { display: none; }
+
+.marker.is-punched .marker__ink {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.marker.is-punched .punch-plate {
+  clip-path: polygon(0 9%, 2% 0, 97% 4%, 100% 13%, 99% 93%, 95% 100%, 4% 96%, 1% 88%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur) var(--ease) 0.1s;
+}
+
+.is-in .marker.is-punched .punch-plate { transform: scaleX(1); }
+
+.rail__label .marker.is-punched .punch-plate { transform-origin: 100% 50%; }
+
+.marker.is-punched .punch-plate > rect { fill: rgba(255, 255, 255, 0.82); }
 
 /* ---------- creators rail: sticky to the side of the page ---------- */
 .creators-rail {
@@ -1220,8 +1249,8 @@ body:has(.deck__item:hover) { --rail-w: var(--rail-w-hover, 240px); }
     align-items: center;
     gap: 14px;
   }
-  .teaser__serif { font-size: 20px; }
-  .teaser__sans { font-size: 30px; }
+  .teaser__serif { font-size: 34px; letter-spacing: -1.1px; }
+  .teaser__sans { font-size: 48px; letter-spacing: -2.1px; }
   .ticket { max-width: none; padding: 10px; }
 
   /* the tab sits inside the ticket, so it cannot cross the panel edge */
@@ -1326,8 +1355,8 @@ body:has(.deck__item:hover) { --rail-w: var(--rail-w-hover, 240px); }
   .launch__panel { padding: 6px; gap: 6px; border-radius: 12px; }
   .drop { padding: 4px 6px 6px; }
   .drop__grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .teaser__serif { font-size: 15px; }
-  .teaser__sans { font-size: 24px; }
+  .teaser__serif { font-size: 20px; letter-spacing: -0.7px; }
+  .teaser__sans { font-size: 30px; letter-spacing: -1.4px; }
 
   .ticket { padding: 6px; }
   .ticket__tab {

@@ -76,35 +76,35 @@
         <span class="deck__frame">
           <img src="https://userimages01-akm.imvu.com/userdata/72/73/72/58/userpics/Snap_KGcPUJPxLH1867225575.jpg" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />
         </span>
-        <span class="deck__name"><span class="marker">chokinglotus</span></span>
+        <span class="deck__name"><span class="marker"><span class="marker__ink">chokinglotus</span></span></span>
       </a>
 
       <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=119374898" target="_blank" rel="noopener noreferrer" aria-label="G59">
         <span class="deck__frame">
           <img src="https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/119374898_20348436876a9f21e11da5a.gif" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />
         </span>
-        <span class="deck__name"><span class="marker">G59</span></span>
+        <span class="deck__name"><span class="marker"><span class="marker__ink">G59</span></span></span>
       </a>
 
       <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=179356122" target="_blank" rel="noopener noreferrer" aria-label="Numen">
         <span class="deck__frame">
           <img src="https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/179356122_6887884746b1647df32a06.gif" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />
         </span>
-        <span class="deck__name"><span class="marker">Numen</span></span>
+        <span class="deck__name"><span class="marker"><span class="marker__ink">Numen</span></span></span>
       </a>
 
       <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=345204947" target="_blank" rel="noopener noreferrer" aria-label="scissors">
         <span class="deck__frame">
           <img src="https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/345204947_5759020116af8540f13575.gif" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />
         </span>
-        <span class="deck__name"><span class="marker">scissors</span></span>
+        <span class="deck__name"><span class="marker"><span class="marker__ink">scissors</span></span></span>
       </a>
 
       <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=114942714" target="_blank" rel="noopener noreferrer" aria-label="ibriprofen">
         <span class="deck__frame">
           <img src="https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/114942714_16374717496ae390cee7cca.jpg" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />
         </span>
-        <span class="deck__name"><span class="marker">ibriprofen</span></span>
+        <span class="deck__name"><span class="marker"><span class="marker__ink">ibriprofen</span></span></span>
       </a>
     </div>
   </aside>
@@ -539,9 +539,17 @@
       return draw;
     }
 
-    /* the markers keep ink letters on their band: only the tab is cut out */
     var tabPlate = document.querySelector(".ticket__tab");
     if (tabPlate) refreshTabPunch = punchPlate(tabPlate, ".ticket__tab__ink");
+
+    /* Every marker on the paper band is cut out the same way: the band is the
+       plate and the words in it are the holes. The creator names keep their ink:
+       they sit on a black chip over a portrait, so a hole would show whatever
+       picture is behind, and a dark one hides the name. */
+    Array.prototype.forEach.call(document.querySelectorAll(".marker"), function (marker) {
+      if (marker.closest(".deck__name")) return;
+      punchPlate(marker, ".marker__ink", true);
+    });
 
     /* the words move when a web font lands, so the holes follow it */
     if (document.fonts && document.fonts.ready) {

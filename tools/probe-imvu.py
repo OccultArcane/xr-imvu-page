@@ -46,7 +46,8 @@ AVATAR_PAGE = "https://avatars.imvu.com/%s"
 # card, the name in the chip and the picture in the frame beside it
 LIST = re.compile(r'<div class="deck"[^>]*>(.*?)</div>', re.S)
 CARD = re.compile(r'<a class="deck__item"[^>]*>(.*?)</a>', re.S)
-NAME = re.compile(r'<span class="marker">([^<]*)</span>')
+# the name sits in the marker, inside the ink span that cuts it out of the band
+NAME = re.compile(r'<span class="marker">(?:<span class="marker__ink">)?([^<]*)')
 SRC = re.compile(r'<img[^>]*?\ssrc="([^"]+)"')
 
 

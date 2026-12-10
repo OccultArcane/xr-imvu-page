@@ -230,7 +230,7 @@ def card(name, link, src):
             referrerpolicy="no-referrer"
           />
         </span>
-        <span class="deck__name"><span class="marker">{name}</span></span>
+        <span class="deck__name"><span class="marker"><span class="marker__ink">{name}</span></span></span>
       </a>""".format(link=link, src=src, name=html.escape(name))
 
 

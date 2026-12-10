@@ -30,7 +30,8 @@ INDEX = os.path.join(ROOT, "index.html")
 LIST = re.compile(r'<div class="deck"[^>]*>(.*?)</div>', re.S)
 CARD = re.compile(r'(<a class="deck__item"[^>]*>.*?</a>)', re.S)
 ARIA = re.compile(r'aria-label="([^"]*)"')
-NAME = re.compile(r'<span class="marker">([^<]*)</span>')
+# the name sits in the marker, inside the ink span that cuts it out of the band
+NAME = re.compile(r'<span class="marker">(?:<span class="marker__ink">)?([^<]*)')
 HREF = re.compile(r'manufacturers_id=(\d+)')
 SRC = re.compile(r'<img[^>]*?(?<![-\w])src="([^"]+)"', re.S)
 
@@ -168,7 +169,7 @@ def card(name, shop, src="", aria=None, chip=None):
         '        <span class="deck__frame">\n'
         '          %s\n'
         '        </span>\n'
-        '        <span class="deck__name"><span class="marker">%s</span></span>\n'
+        '        <span class="deck__name"><span class="marker"><span class="marker__ink">%s</span></span></span>\n'
         '      </a>\n' % (
             shop,
             name if aria is None else aria,
