@@ -388,8 +388,24 @@
       );
     }
 
-    fetch("assets/status.json", { cache: "no-store" })
-      .then(function (res) { return res.ok ? res.json() : null; })
+    // The endpoint reads IMVU on every request, so a published page shows the
+    // account as it is now. The file is the fallback: a preview opened from disk
+    // has no endpoint to ask, and it is what the watcher writes on this machine.
+    var STATUS_FILE = "assets/status.json";
+    var STATUS_ENDPOINT = "https://site-2802fe79c2704493878ad5de9a76ce50.freebuff.page/";
+
+    function readStatus(source) {
+      return fetch(source, { cache: "no-store" }).then(function (res) {
+        return res.ok ? res.json() : null;
+      });
+    }
+
+    readStatus(STATUS_ENDPOINT)
+      .catch(function () { return null; })
+      .then(function (live) {
+        if (live && live.status) return live;
+        return readStatus(STATUS_FILE).catch(function () { return null; });
+      })
       .then(function (data) {
         if (data && data.status) applyStatus(data.status, !!data.manual, data.updated_at);
       })

@@ -132,6 +132,10 @@ table is made again instead of every later answer reporting `degraded`; if the d
 stays broken it degrades after that one retry rather than looping. `worker/package.json`
 exists only to tell Node the sources are ES modules.
 
+The page asks that endpoint first and falls back to `assets/status.json`, so a published
+page shows the account as it is now, while a preview opened from disk — or a visit made
+while the endpoint is unreachable — still gets the label the watcher wrote here.
+
 Two files implement that one rule — `tools/track-status.py` decides what
 `assets/status.json` says locally, the Worker decides what the published page is served —
 so `tools/test_settle_parity.py` drives both over the same sample sequences and requires
