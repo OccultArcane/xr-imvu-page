@@ -51,11 +51,13 @@ HEADERS = {
     "Referer": "https://www.imvu.com/",
 }
 
-LIST = re.compile(r'<ul class="creator-list">(.*?)</ul>', re.S)
-CARD = re.compile(r"<li>(.*?)</li>", re.S)
-NAME = re.compile(r'\[</span>([^<]+)<span class="creator__bracket"')
+# the creator row is the deck of cards down the left of the page; CARD keeps the
+# whole link, because the rewrite works on that block and swaps only its `src`
+LIST = re.compile(r'<div class="deck"[^>]*>(.*?)</div>', re.S)
+CARD = re.compile(r'(<a class="deck__item"[^>]*>.*?</a>)', re.S)
+NAME = re.compile(r'<span class="marker">([^<]*)</span>')
 SHOP = re.compile(r'manufacturers_id=(\d+)')
-SRC = re.compile(r'src="([^"]+)"')
+SRC = re.compile(r'<img[^>]*?\ssrc="([^"]+)"')
 
 # the picture the profile itself puts on show. It sits in this block, above the
 # strip of other members' thumbnails, and it is the creator's current choice

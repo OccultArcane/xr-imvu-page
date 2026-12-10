@@ -42,10 +42,12 @@ HEADERS = {
 SHOP_URL = "https://www.imvu.com/shop/web_search.php?manufacturers_id=%s"
 AVATAR_PAGE = "https://avatars.imvu.com/%s"
 
-LIST = re.compile(r'<ul class="creator-list">(.*?)</ul>', re.S)
-CARD = re.compile(r"<li>(.*?)</li>", re.S)
-NAME = re.compile(r'\[</span>([^<]+)<span class="creator__bracket"')
-SRC = re.compile(r'src="([^"]+)"')
+# the creator row is the deck of cards at the left of the page: one link per
+# card, the name in the chip and the picture in the frame beside it
+LIST = re.compile(r'<div class="deck"[^>]*>(.*?)</div>', re.S)
+CARD = re.compile(r'<a class="deck__item"[^>]*>(.*?)</a>', re.S)
+NAME = re.compile(r'<span class="marker">([^<]*)</span>')
+SRC = re.compile(r'<img[^>]*?\ssrc="([^"]+)"')
 
 
 def product_tool():

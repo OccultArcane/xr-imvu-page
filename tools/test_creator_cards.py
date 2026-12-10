@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Tests that every card in the creator row agrees with itself.
 
-The row is the one place on the page where three independent facts have to match
-per card: the shop link, the picture and the label. A hand swap that moves the
-picture and the label but not the href leaves a chip linking one creator's shop
-under another creator's name -- and the page still renders, still loops, still
-looks right. Reading the rendered chips back is what caught it, so this checks
-all three fields together instead.
+The row is the one place on the page where independent facts have to match per
+card: the shop link, the picture and the name -- and the name is written twice,
+in the link's aria-label and in the chip a visitor reads. A hand swap that moves
+the picture and the name but not the href leaves a card linking one creator's
+shop under another creator's name -- and the page still renders, still opens,
+still looks right. Reading the cards back is what caught it, so this checks all
+the fields together instead.
 
 The picture is IMVU's, not a copy: nothing is shipped in `assets/creators/` any
 more, so a card pointing at a local file is a card that will go stale, and that
@@ -24,9 +25,12 @@ import urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, "index.html")
 
-LIST = re.compile(r'<ul class="creator-list">(.*?)</ul>', re.S)
-CARD = re.compile(r"<li>(.*?)</li>", re.S)
-NAME = re.compile(r'\[</span>([^<]+)<span class="creator__bracket"')
+# the row is the deck of cards down the left side of the page, and each card is
+# one link holding a picture and a name
+LIST = re.compile(r'<div class="deck"[^>]*>(.*?)</div>', re.S)
+CARD = re.compile(r'(<a class="deck__item"[^>]*>.*?</a>)', re.S)
+ARIA = re.compile(r'aria-label="([^"]*)"')
+NAME = re.compile(r'<span class="marker">([^<]*)</span>')
 HREF = re.compile(r'manufacturers_id=(\d+)')
 SRC = re.compile(r'<img[^>]*?(?<![-\w])src="([^"]+)"', re.S)
 
@@ -64,11 +68,13 @@ def cards(html):
         return []
     found = []
     for block in CARD.findall(row.group(1)):
+        aria = ARIA.search(block)
         name = NAME.search(block)
         href = HREF.search(block)
         src = SRC.search(block)
         found.append({
             "name": name.group(1).strip() if name else "",
+            "aria": aria.group(1).strip() if aria else "",
             "shop": href.group(1) if href else "",
             "src": src.group(1) if src else "",
         })
@@ -88,11 +94,19 @@ def problems(html):
     for card in found:
         where = card["name"] or "(unnamed card)"
 
-        for field in ("name", "shop", "src"):
+        for field in ("name", "aria", "shop", "src"):
             if not card[field]:
                 trouble.append("%s: no %s" % (where, field))
         if not all(card.values()):
             continue
+
+        # the same name is written twice on one card, so a rename that touches
+        # one of them leaves the chip and what a screen reader says disagreeing
+        if card["name"] != card["aria"]:
+            trouble.append(
+                "%s: the link is announced as %s but the chip reads %s"
+                % (where, card["aria"], card["name"])
+            )
 
         if not card["src"].startswith("https://"):
             trouble.append(
@@ -138,24 +152,34 @@ def problems(html):
     return trouble
 
 
-def card(name, shop, src):
-    """One card in the row's own markup, for the cases below."""
+def card(name, shop, src="", aria=None, chip=None):
+    """One card in the row's own markup, for the cases below.
+
+    `aria` and `chip` exist so a case can disagree with the name it was built
+    with: the card writes the name in both places, so a rename that touches only
+    one of them is exactly the mistake worth a test.
+    """
+    image = (
+        '<img src="%s" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />' % src
+        if src else '<img alt="" />'
+    )
     return (
-        '<li>\n'
-        '  <a class="creator" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=%s" target="_blank" rel="noopener noreferrer">\n'
-        '    <span class="creator__chip viewfinder">\n'
-        '      <img class="creator__avatar" src="%s" alt="" width="52" height="72" />\n'
-        '      <span class="creator__name">\n'
-        '        <span class="creator__bracket" aria-hidden="true">[</span>%s<span class="creator__bracket" aria-hidden="true">]</span>\n'
-        '      </span>\n'
-        '    </span>\n'
-        '  </a>\n'
-        '</li>\n' % (shop, src, name)
+        '      <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=%s" target="_blank" rel="noopener noreferrer" aria-label="%s">\n'
+        '        <span class="deck__frame">\n'
+        '          %s\n'
+        '        </span>\n'
+        '        <span class="deck__name"><span class="marker">%s</span></span>\n'
+        '      </a>\n' % (
+            shop,
+            name if aria is None else aria,
+            image,
+            name if chip is None else chip,
+        )
     )
 
 
 def row(*cards_html):
-    return '<ul class="creator-list">\n%s</ul>\n' % "".join(cards_html)
+    return '    <div class="deck" id="creators-deck">\n%s    </div>\n' % "".join(cards_html)
 
 
 LIVE_ID = "https://www.imvu.com/catalog/image_avatar.php?cid=%s"
@@ -255,16 +279,20 @@ class WhenACardIsCrossed(unittest.TestCase):
         self.assertTrue(any("shipped copy" in line for line in trouble), trouble)
 
     def test_a_field_missing_altogether_is_reported(self):
-        broken = row(
-            '<li><a class="creator" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=111111">'
-            '<img class="creator__avatar" alt="" />'
-            '<span class="creator__name"><span class="creator__bracket">[</span>G59'
-            '<span class="creator__bracket">]</span></span></a></li>'
-        )
+        broken = row(card("G59", "111111"))
 
         trouble = problems(broken)
 
         self.assertTrue(any("no src" in line for line in trouble), trouble)
+
+    def test_a_chip_renamed_apart_from_its_link_is_reported(self):
+        # the name lives in the link's aria-label and in the chip the visitor
+        # reads; a rename that catches only one of them is silent on the page
+        broken = row(card("Numen", "179356122", GIF % "179356122", chip="G59"))
+
+        trouble = problems(broken)
+
+        self.assertTrue(any("announced as Numen but the chip reads G59" in line for line in trouble), trouble)
 
     def test_the_same_shop_twice_is_reported(self):
         broken = row(

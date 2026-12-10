@@ -44,15 +44,19 @@ def entry(name, shop, src):
         "name": name,
         "shop": shop,
         "src": src,
-        "markup": '<img class="creator__avatar" src="%s" alt="" />' % src,
+        "markup": '<img src="%s" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />' % src,
     }
 
 
 def row(*entries):
-    return '<ul class="creator-list">\n%s</ul>\n' % "".join(
-        '<li><a href="?manufacturers_id=%s">'
-        '<span class="creator__bracket">[</span>%s<span class="creator__bracket">]</span>'
-        "%s</a></li>\n" % (e["shop"], e["name"], e["markup"])
+    """The deck the page shows the cards in, in its own markup."""
+    return '    <div class="deck" id="creators-deck">\n%s    </div>\n' % "".join(
+        '      <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=%s" target="_blank" rel="noopener noreferrer" aria-label="%s">\n'
+        '        <span class="deck__frame">\n'
+        '          %s\n'
+        '        </span>\n'
+        '        <span class="deck__name"><span class="marker">%s</span></span>\n'
+        '      </a>\n' % (e["shop"], e["name"], e["markup"], e["name"])
         for e in entries
     )
 
@@ -222,7 +226,7 @@ class RewritingThePage(unittest.TestCase):
         self.assertEqual(updated.count(GIF % ("119374898", "bbb")), 1)
         # the card's own attributes survive the rewrite, and the untouched card
         # is byte-identical
-        self.assertIn('<img class="creator__avatar" src="%s" alt="" />' % (GIF % ("119374898", "bbb")), updated)
+        self.assertIn('<img src="%s" alt="" width="52" height="72"' % (GIF % ("119374898", "bbb")), updated)
         self.assertIn(STILL % "272737258", updated)
 
 

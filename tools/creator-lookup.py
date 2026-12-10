@@ -24,8 +24,9 @@ account shows now, the same read `tools/refresh-creators.py` makes; only when
 the record has nothing does the id-addressable `image_avatar.php?cid=` endpoint
 take over.
 
-`--insert` drops the card at the end of the creator row in index.html; if the
-creator is already there it says so and leaves the file untouched.
+`--insert` drops the card at the end of the deck, the row of cards down the left
+of index.html; if the creator is already there it says so and leaves the file
+untouched.
 
 Exit code is 0 when the member and shop were found, 1 when the username could
 not be read or is not a member.
@@ -44,8 +45,8 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, "index.html")
 
-# the row the card belongs in, and the tag that closes it
-LIST_OPEN = re.compile(r'<ul class="creator-list">')
+# the row the card belongs in: the deck of cards down the left of the page
+LIST_OPEN = re.compile(r'<div class="deck"[^>]*>')
 
 AVATAR_PAGE = "https://avatars.imvu.com/{name}"
 SHOP_URL = "https://www.imvu.com/shop/web_search.php?manufacturers_id={mid}"
@@ -212,25 +213,25 @@ def shop(mid):
 
 
 def card(name, link, src):
-    """The markup block, indented to drop straight into .creator-list."""
-    return """          <li>
-            <a class="creator" href="{link}" target="_blank" rel="noopener noreferrer">
-              <span class="creator__chip viewfinder">
-                <img
-                  class="creator__avatar"
-                  src="{src}"
-                  alt=""
-                  width="52"
-                  height="72"
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
-                />
-                <span class="creator__name">
-                  <span class="creator__bracket" aria-hidden="true">[</span>{name}<span class="creator__bracket" aria-hidden="true">]</span>
-                </span>
-              </span>
-            </a>
-          </li>""".format(link=link, src=src, name=name)
+    """The markup block, indented to drop straight into the deck.
+
+    The name is written twice, in the link's aria-label and in the chip, because
+    that is how the page marks the rest of its cards; `tools/test_creator_cards.py`
+    checks the two agree.
+    """
+    return """      <a class="deck__item" href="{link}" target="_blank" rel="noopener noreferrer" aria-label="{name}">
+        <span class="deck__frame">
+          <img
+            src="{src}"
+            alt=""
+            width="52"
+            height="72"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+          />
+        </span>
+        <span class="deck__name"><span class="marker">{name}</span></span>
+      </a>""".format(link=link, src=src, name=html.escape(name))
 
 
 def insert_card(path, block, mid):
@@ -246,10 +247,10 @@ def insert_card(path, block, mid):
 
     opening = LIST_OPEN.search(text)
     if not opening:
-        raise LookupError('no <ul class="creator-list"> in %s' % os.path.basename(path))
-    closing = text.find("</ul>", opening.end())
+        raise LookupError('no <div class="deck"> card row in %s' % os.path.basename(path))
+    closing = text.find("</div>", opening.end())
     if closing == -1:
-        raise LookupError("the creator list is never closed in %s" % os.path.basename(path))
+        raise LookupError("the card row is never closed in %s" % os.path.basename(path))
 
     row = text[opening.end():closing]
     if ("manufacturers_id=%s" % mid) in row:
