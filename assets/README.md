@@ -373,12 +373,13 @@ brings it back, and the watchdog inside it covers a crash of the server child wi
 a second. A second copy asked to serve the same port logs `standing down` and exits rather
 than fighting over it.
 
-`sw.js` registers a service worker that keeps `offline.html` cached. Once the page has
-been loaded while the server was up, a navigation that cannot reach the server renders
-that page — at the same URL, styled like the site — instead of the browser's connection
-error, and it retries itself every eight seconds. Only navigations are intercepted; assets
-still come from the server, so nothing stale is served by accident. Bump `CACHE` in
-`sw.js` when `offline.html` changes.
+`sw.js` no longer serves anything. The page it used to fall back to, `offline.html`, is
+gone: the page at the root reads its own pictures and status, so an offline copy of a
+storefront that no longer exists would only be a stale page under a live address. What is
+left in `sw.js` removes the old worker from browsers that still hold it — it drops the
+`xr-` caches and unregisters itself — because a browser keeps running the worker whose
+script it can no longer fetch. No page registers a service worker now. Once no browser can
+still hold the old registration, `sw.js` can be deleted too.
 
 Stop or remove it with:
 

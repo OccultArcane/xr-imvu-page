@@ -1,51 +1,36 @@
-/* Keeps the one thing a dead server cannot serve: a page that says so.
+/* Removes the service worker an earlier version of this site registered.
  *
- * A browser only reaches this service worker when the page has been loaded at
- * least once while the server was up. From then on, a navigation that fails to
- * reach the network falls back to cached offline.html instead of Chrome's
- * connection error, at the same URL. Only navigations are intercepted — images,
- * CSS and JSON still go straight to the server, so nothing here can serve a
- * stale asset by accident.
+ * The page served from this address is now one document that reads its own
+ * pictures and status, so nothing here needs a worker, and nothing here needs a
+ * cached copy of a page. The old worker only ever kept `offline.html`, to stand
+ * in when the server did not answer.
+ *
+ * Deleting this file would not take that worker away: a browser that cannot
+ * fetch the script keeps running the one it already has, for good. So the file
+ * stays at the address those browsers ask for, with one job: clear what it
+ * cached, then remove itself from the browser. Nothing registers it -- no page
+ * on this site asks for a service worker any more -- so a browser that never ran
+ * the old page is never affected.
+ *
+ * Once no browser can still be holding the old registration (the old page was
+ * replaced on 10 December 2026), this file can be deleted as well.
  */
 
-const CACHE = "xr-offline-v1";
-const OFFLINE = "offline.html";
+// only this site's own caches: the same host can serve other projects, and their
+// caches are not this file's to drop
+const PREFIX = "xr-";
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll([OFFLINE]))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
-  );
+self.addEventListener("install", () => {
+  // take over at once, so the tab that fetched this file is not left waiting
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  const request = event.request;
-  if (request.method !== "GET" || request.mode !== "navigate") return;
-
-  event.respondWith(
-    fetch(request).catch(() =>
-      caches.match(OFFLINE).then(
-        (cached) =>
-          cached ||
-          new Response(
-            "<!doctype html><meta name=viewport content='width=device-width'><title>offline</title>" +
-              "<body style='background:#050507;color:#dcdce4;font:12px monospace;padding:32px'>" +
-              "The local preview server isn't running. Start it with <code>python tools/serve.py --supervise</code>.</body>",
-            { headers: { "Content-Type": "text/html; charset=utf-8" } }
-          )
-      )
-    )
+      .then((keys) => Promise.all(keys.filter((key) => key.indexOf(PREFIX) === 0).map((key) => caches.delete(key))))
+      .then(() => self.registration.unregister())
+      .catch(() => {})
   );
 });
