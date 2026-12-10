@@ -1081,5 +1081,24 @@
     }
   })();
 </script>
+
+<!-- the site used to register a service worker that kept an offline page; browsers
+     that still hold it keep running it, so the page takes it out and drops the
+     cache it kept -->
+<script>
+  (() => {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((registrations) => {
+        registrations.forEach((registration) => registration.unregister());
+        if (!("caches" in window)) return;
+        caches.keys().then((names) => {
+          names.filter((name) => name.indexOf("xr-") === 0).forEach((name) => caches.delete(name));
+        });
+      })
+      .catch(() => {});
+  })();
+</script>
 </body>
 </html>
