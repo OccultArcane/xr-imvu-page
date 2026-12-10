@@ -25,3 +25,6 @@ backups/
 .freebuff/
 worker/.wrangler/
 wrangler-dev.log
+
+# the uploaded copy of the page, built by hand for the Freebuff site
+site-build/
