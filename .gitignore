@@ -18,6 +18,9 @@ __pycache__/
 # capture screenshots and preview pages kept at the project root, not part of the site
 /*.png
 
+# local snapshots kept on disk so a change can be swapped back; never uploaded
+backups/
+
 # Freebuff project marker
 .freebuff/
 worker/.wrangler/

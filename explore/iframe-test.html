@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Iframe test — XR page in a 600px frame</title>
+<meta name="robots" content="noindex, nofollow" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #e9e9e9;
+    color: #1b1b1b;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+  }
+
+  .page { max-width: 1180px; margin: 0 auto; background: #fff; }
+
+  .review {
+    padding: 7px 10px;
+    background: #d8f5c8;
+    border: 1px solid #9fd487;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  .review a { color: #1a4fa0; }
+
+  .info-head {
+    padding: 4px 10px;
+    background: #d6e4f7;
+    border-bottom: 1px solid #a9c3e6;
+    font-weight: bold;
+    color: #1a3f6f;
+  }
+
+  .product {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px;
+    background: #eef4fc;
+    border-bottom: 1px solid #cdd9e8;
+  }
+
+  .product__pic {
+    width: 84px;
+    height: 84px;
+    flex: 0 0 auto;
+    background: #cfd8e4;
+    border: 1px solid #b3c0d1;
+  }
+
+  .product__name { margin: 0 0 2px; font-size: 15px; font-weight: bold; }
+  .product__by { margin: 0 0 8px; font-size: 12px; color: #4a5a70; }
+  .product__links { margin: 0; font-size: 12px; color: #1a4fa0; }
+  .product__price { margin-left: auto; font-size: 13px; font-weight: bold; }
+
+  .frame-wrap { padding: 10px; background: #fff; }
+  .frame-wrap iframe {
+    display: block;
+    width: 100%;
+    height: 600px;
+    border: 1px solid #b9b9b9;
+    background: #050507;
+  }
+
+  .buy {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid #cdd9e8;
+    background: #eef4fc;
+  }
+
+  .buy button {
+    padding: 6px 14px;
+    font: inherit;
+    border: 1px solid #8a8a8a;
+    background: #f6f6f6;
+    cursor: pointer;
+  }
+
+  .buy button.primary { background: #ffd24a; border-color: #d9a900; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <p class="review">This product has passed <a href="#">peer review</a></p>
+
+  <p class="info-head">Product Information</p>
+
+  <div class="product">
+    <div class="product__pic" aria-hidden="true"></div>
+    <div>
+      <p class="product__name">𝕩𝕣 nwo ether</p>
+      <p class="product__by">By 𝕩𝕣</p>
+      <p class="product__links">Add to wishlist · Add to gift · Gift · My Wishlist · Flag</p>
+    </div>
+    <p class="product__price">688 credits</p>
+  </div>
+
+  <div class="frame-wrap">
+    <iframe src="original-merged.html?product=76742471" title="XR — the page as it will sit in the shop" loading="lazy"></iframe>
+  </div>
+
+  <div class="buy">
+    <button type="button">Add to cart</button>
+    <button type="button" class="primary">Buy now</button>
+  </div>
+
+</div>
+</body>
+</html>

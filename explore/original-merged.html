@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>XR — original page + highlighter assets (test)</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="description" content="Test merge: the live XR page with the highlighter-ink cards, drop ticket and creator deck." />
+<link rel="icon" href="../assets/favicon.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="original-merged.css" />
+</head>
+<body>
+
+<div class="page-bg" aria-hidden="true"></div>
+
+<!-- the original pinned mark, with an ink sweep and a scroll drift -->
+<div class="hero-mark" id="hero-mark">
+  <span class="hero-mark__mask">
+    <img class="hero-mark__img" src="../assets/logo.png" alt="XR" width="900" height="617" />
+  </span>
+  <canvas class="hero-mark__dust" id="hero-dust" aria-hidden="true"></canvas>
+</div>
+
+<!-- ===================== BAR ===================== -->
+<header class="topbar">
+  <div class="topbar__inner wrap">
+    <!-- status: at the left of the bar -->
+    <p class="status-badge" id="creator-status" data-status="offline" aria-label="Creator status: offline">
+      <span class="status-badge__dot" aria-hidden="true"></span>
+      <span class="status-badge__word" id="creator-state">Offline</span>
+    </p>
+
+    <div class="clock-wrap">
+      <time class="clock" id="clock" datetime="">
+        <span class="clock__time" id="clock-time">--:--:--</span>
+        <span class="clock__date" id="clock-date">—</span>
+      </time>
+    </div>
+
+    <ul class="socials" aria-label="XR channels">
+      <li>
+        <span class="social is-off" aria-disabled="true" title="Discord">
+          <span class="social__label">DISC</span>
+          <span class="sr-only">Discord — coming soon</span>
+        </span>
+      </li>
+      <li>
+        <a class="social" href="https://www.instagram.com/xr.imvu/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+          <span class="social__label">IG</span>
+        </a>
+      </li>
+      <li>
+        <a class="social" href="https://www.pinterest.com/xrimvu" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" title="Pinterest">
+          <span class="social__label">PIN</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <!-- creators: sticky to the left side of the page, out of the panel -->
+  <aside class="creators-rail" aria-labelledby="creators-title">
+    <p class="rail__label reveal" id="creators-title">
+      <span class="marker">Shop these creators</span>
+    </p>
+
+    <div class="deck">
+      <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=272737258" target="_blank" rel="noopener noreferrer" aria-label="chokinglotus">
+        <span class="deck__frame">
+          <img src="https://userimages01-akm.imvu.com/userdata/72/73/72/58/userpics/Snap_KGcPUJPxLH1867225575.jpg" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />
+        </span>
+        <span class="deck__name"><span class="marker">chokinglotus</span></span>
+      </a>
+
+      <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=119374898" target="_blank" rel="noopener noreferrer" aria-label="G59">
+        <span class="deck__frame">
+          <img src="https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/119374898_20348436876a9f21e11da5a.gif" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />
+        </span>
+        <span class="deck__name"><span class="marker">G59</span></span>
+      </a>
+
+      <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=179356122" target="_blank" rel="noopener noreferrer" aria-label="Numen">
+        <span class="deck__frame">
+          <img src="https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/179356122_6887884746b1647df32a06.gif" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />
+        </span>
+        <span class="deck__name"><span class="marker">Numen</span></span>
+      </a>
+
+      <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=345204947" target="_blank" rel="noopener noreferrer" aria-label="scissors">
+        <span class="deck__frame">
+          <img src="https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/345204947_5759020116af8540f13575.gif" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />
+        </span>
+        <span class="deck__name"><span class="marker">scissors</span></span>
+      </a>
+
+      <a class="deck__item" href="https://www.imvu.com/shop/web_search.php?manufacturers_id=114942714" target="_blank" rel="noopener noreferrer" aria-label="ibriprofen">
+        <span class="deck__frame">
+          <img src="https://userimages-akm.imvu.com/catalog/includes/modules/phpbb2/images/avatars/114942714_16374717496ae390cee7cca.jpg" alt="" width="52" height="72" loading="lazy" referrerpolicy="no-referrer" />
+        </span>
+        <span class="deck__name"><span class="marker">ibriprofen</span></span>
+      </a>
+    </div>
+  </aside>
+
+  <section class="launch wrap" aria-label="launch panel">
+    <div class="launch__panel">
+
+      <!-- ---------- next drop: across the top, no band ---------- -->
+      <div class="drop reveal" id="drop">
+        <div class="drop__grid">
+          <div class="teaser">
+            <div class="teaser__stack">
+              <span class="teaser__serif">weekly</span>
+              <span class="teaser__sans"><span class="marker">Drop</span></span>
+            </div>
+          </div>
+
+          <div class="ticket">
+            <p class="ticket__notice-row">
+              <span class="ticket__notice">
+                <i class="blink-dot" aria-hidden="true"></i>
+                <b>notice</b>
+                <span>Discord server and bot under development.</span>
+              </span>
+            </p>
+
+            <p class="ticket__tab" id="drop-state">Next drop</p>
+
+            <div class="ticket__units">
+              <div class="ticket__unit">
+                <span class="ticket__value" data-unit="days">00</span>
+                <span class="ticket__label">Days</span>
+              </div>
+              <div class="ticket__unit">
+                <span class="ticket__value" data-unit="hours">00</span>
+                <span class="ticket__label">Hours</span>
+              </div>
+              <div class="ticket__unit">
+                <span class="ticket__value" data-unit="minutes">00</span>
+                <span class="ticket__label">Minutes</span>
+              </div>
+              <div class="ticket__unit">
+                <span class="ticket__value" data-unit="seconds">00</span>
+                <span class="ticket__label">Seconds</span>
+              </div>
+            </div>
+
+            <p class="ticket__foot">
+              <span id="drop-stamp">Friday · 00:00</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- releases ---------- -->
+      <div class="columns">
+
+        <section class="col" aria-labelledby="releases-title">
+          <div class="col__head reveal">
+            <h2 class="section-title" id="releases-title"><span class="marker">new releases</span></h2>
+            <p class="micro">Semi live feed</p>
+          </div>
+
+          <div class="release-viewport">
+          <ul class="release-list">
+            <li>
+              <a class="card" href="https://www.imvu.com/shop/product.php?products_id=76732642" target="_blank" rel="noopener noreferrer">
+                <span class="card__frame">
+                  <img src="../assets/products/76732642.webp" alt="𝕩𝕣 aki dark" width="600" height="480" loading="lazy" decoding="async" />
+                </span>
+                <span class="card__tab">
+                  <span class="card__name">𝕩𝕣 aki dark</span>
+                </span>
+                <span class="card__stat">724 <span class="card__unit">credits</span></span>
+              </a>
+            </li>
+
+            <li>
+              <a class="card" href="https://www.imvu.com/shop/product.php?products_id=76732600" target="_blank" rel="noopener noreferrer">
+                <span class="card__frame">
+                  <img src="../assets/products/76732600.webp" alt="𝕩𝕣 aki ether" width="600" height="480" loading="lazy" decoding="async" />
+                </span>
+                <span class="card__tab">
+                  <span class="card__name">𝕩𝕣 aki ether</span>
+                </span>
+                <span class="card__stat">724 <span class="card__unit">credits</span></span>
+              </a>
+            </li>
+
+            <li>
+              <a class="card" href="https://www.imvu.com/shop/product.php?products_id=76675837" target="_blank" rel="noopener noreferrer">
+                <span class="card__frame">
+                  <img src="../assets/products/76675837.webp" alt="𝕩𝕣 drk smart" width="600" height="480" loading="lazy" decoding="async" />
+                </span>
+                <span class="card__tab">
+                  <span class="card__name">𝕩𝕣 drk smart</span>
+                </span>
+                <span class="card__stat">724 <span class="card__unit">credits</span></span>
+              </a>
+            </li>
+
+            <li>
+              <a class="card" href="https://www.imvu.com/shop/product.php?products_id=76674029" target="_blank" rel="noopener noreferrer">
+                <span class="card__frame">
+                  <img src="../assets/products/76674029.webp" alt="𝕩𝕣 drk skirt" width="600" height="480" loading="lazy" decoding="async" />
+                </span>
+                <span class="card__tab">
+                  <span class="card__name">𝕩𝕣 drk skirt</span>
+                </span>
+                <span class="card__stat">724 <span class="card__unit">credits</span></span>
+              </a>
+            </li>
+
+            <li>
+              <a class="card" href="https://www.imvu.com/shop/product.php?products_id=76665345" target="_blank" rel="noopener noreferrer">
+                <span class="card__frame">
+                  <img src="../assets/products/76665345.webp" alt="𝕩𝕣 skate light" width="600" height="480" loading="lazy" decoding="async" />
+                </span>
+                <span class="card__tab">
+                  <span class="card__name">𝕩𝕣 skate light</span>
+                </span>
+                <span class="card__stat">724 <span class="card__unit">credits</span></span>
+              </a>
+            </li>
+
+            <li>
+              <a class="card" href="https://www.imvu.com/shop/product.php?products_id=76660108" target="_blank" rel="noopener noreferrer">
+                <span class="card__frame">
+                  <img src="../assets/products/76660108.webp" alt="𝕩𝕣 docs red" width="600" height="480" loading="lazy" decoding="async" />
+                </span>
+                <span class="card__tab">
+                  <span class="card__name">𝕩𝕣 docs red</span>
+                </span>
+                <span class="card__stat">724 <span class="card__unit">credits</span></span>
+              </a>
+            </li>
+
+            <li>
+              <a class="card" href="https://www.imvu.com/shop/product.php?products_id=76742450" target="_blank" rel="noopener noreferrer">
+                <span class="card__frame">
+                  <img src="../assets/products/76742450.webp" alt="𝕩𝕣 nwo dark" width="600" height="480" loading="lazy" decoding="async" />
+                </span>
+                <span class="card__tab">
+                  <span class="card__name">𝕩𝕣 nwo dark</span>
+                </span>
+                <span class="card__stat">724 <span class="card__unit">credits</span></span>
+              </a>
+            </li>
+
+            <li>
+              <a class="card" href="https://www.imvu.com/shop/product.php?products_id=76742471" target="_blank" rel="noopener noreferrer">
+                <span class="card__frame">
+                  <img src="../assets/products/76742471.webp" alt="𝕩𝕣 nwo ether" width="600" height="480" loading="lazy" decoding="async" />
+                </span>
+                <span class="card__tab">
+                  <span class="card__name">𝕩𝕣 nwo ether</span>
+                </span>
+                <span class="card__stat">724 <span class="card__unit">credits</span></span>
+              </a>
+            </li>
+          </ul>
+          </div>
+
+          <!-- derivable assets: filled from assets/derivable-assets/<product>.txt,
+               picked by ?product= in the address, and hidden outright when that
+               product has no list or the list holds no pictures -->
+          <section class="assets-block" id="assets-block" aria-labelledby="assets-title" hidden>
+            <div class="col__head reveal">
+              <p class="micro">Downloadable assets</p>
+              <h2 class="section-title" id="assets-title"><span class="marker">derivable assets</span></h2>
+            </div>
+            <ul class="asset-grid" id="asset-grid"></ul>
+          </section>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot__left">
+    <p class="foot__dmca">All theft will result in DMCA consequences</p>
+    <p>© 2026 All rights reserved</p>
+  </div>
+  <p>The Art of Immersion</p>
+</footer>
+
+<script>
+  (function () {
+    "use strict";
+
+    var pad = function (n) { return String(Math.max(0, n)).padStart(2, "0"); };
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var calmNow = function () { return calm.matches; };
+
+    /* ---------------- clock ---------------- */
+    var clockEl = document.getElementById("clock");
+    var clockTime = document.getElementById("clock-time");
+    var clockDate = document.getElementById("clock-date");
+
+    function stamp() {
+      var now = new Date();
+      clockTime.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+      clockDate.textContent = now
+        .toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" })
+        .toUpperCase();
+      clockEl.dateTime = now.toISOString();
+    }
+
+    stamp();
+    window.setInterval(stamp, 1000);
+
+    /* ---------------- countdown: next Friday, local midnight ---------------- */
+    var DROP_WEEKDAY = 5;
+    var DROP_HOUR = 0;
+
+    function nextDrop(now) {
+      var date = new Date(now);
+      date.setHours(DROP_HOUR, 0, 0, 0);
+      date.setDate(date.getDate() + ((DROP_WEEKDAY - date.getDay() + 7) % 7));
+      if (date.getTime() <= now) date.setDate(date.getDate() + 7);
+      return date.getTime();
+    }
+
+    var units = {};
+    Array.prototype.forEach.call(document.querySelectorAll("[data-unit]"), function (el) {
+      units[el.dataset.unit] = el;
+    });
+
+    var stateEl = document.getElementById("drop-state");
+    var stampEl = document.getElementById("drop-stamp");
+
+    function setUnit(el, value) {
+      if (!el || el.textContent === value) return;
+      var first = !el.dataset.warm;
+      el.textContent = value;
+      el.dataset.warm = "1";
+      if (first || calmNow()) return;
+      el.classList.remove("is-rolling");
+      void el.offsetWidth;
+      el.classList.add("is-rolling");
+    }
+
+    function tick() {
+      var now = Date.now();
+      var target = nextDrop(now);
+      var seconds = Math.floor(Math.max(0, target - now) / 1000);
+
+      setUnit(units.days, pad(Math.floor(seconds / 86400)));
+      setUnit(units.hours, pad(Math.floor((seconds % 86400) / 3600)));
+      setUnit(units.minutes, pad(Math.floor((seconds % 3600) / 60)));
+      setUnit(units.seconds, pad(seconds % 60));
+
+      if (stateEl) stateEl.textContent = new Date(now).getDay() === DROP_WEEKDAY ? "Drop day" : "Next drop";
+      if (stampEl) stampEl.textContent = "Friday · 00:00";
+    }
+
+    tick();
+    window.setInterval(tick, 1000);
+
+    /* ---------------- status: assets/status.json ---------------- */
+    var STALE_AFTER = 180;
+    var eyebrow = document.getElementById("creator-status");
+    var statusWord = document.getElementById("creator-state");
+
+    function applyStatus(value, manual, stampAt) {
+      var raw = String(value == null ? "" : value).toLowerCase();
+      var state = raw.indexOf("off") === 0 ? "offline" : "creating";
+      var at = stampAt ? Date.parse(stampAt) : NaN;
+      var age = isFinite(at) ? (Date.now() - at) / 1000 : Infinity;
+      if (!value || !(age <= STALE_AFTER)) state = "unknown";
+
+      eyebrow.dataset.status = state;
+      var word = state === "unknown" ? "stale" : state;
+      if (statusWord) statusWord.textContent = word.charAt(0).toUpperCase() + word.slice(1);
+      eyebrow.setAttribute(
+        "aria-label",
+        "Creator status: " + word + (state === "unknown" ? ", no recent reading" : manual ? ", set by hand" : "")
+      );
+    }
+
+    fetch("../assets/status.json", { cache: "no-store" })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (data && data.status) applyStatus(data.status, !!data.manual, data.updated_at);
+      })
+      .catch(function () { /* the opening word stands */ });
+
+    /* ---------------- reveals ---------------- */
+    var revealables = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+
+    if ("IntersectionObserver" in window && !calmNow()) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-in");
+          io.unobserve(entry.target);
+        });
+      }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+
+      revealables.forEach(function (el) { io.observe(el); });
+    } else {
+      revealables.forEach(function (el) { el.classList.add("is-in"); });
+    }
+
+    /* ---------------- the mark: particle disintegration ---------------- */
+    var dust = document.getElementById("hero-dust");
+    var markEl = document.getElementById("hero-mark");
+    var markImg = markEl ? markEl.querySelector(".hero-mark__img") : null;
+
+    if (dust && markEl && markImg && dust.getContext && !calmNow()) {
+      var dctx = dust.getContext("2d");
+      var grains = [];
+      var dustW = 0;
+      var dustH = 0;
+      var dustDpr = Math.min(2, window.devicePixelRatio || 1);
+      var dustStart = 0;
+      var mouseX = -9999;
+      var mouseY = -9999;
+      var mouseOn = false;
+      var REACH = 140;
+      /* the side entry plays once; a rebuild after a resize keeps the mark whole */
+      var intro = true;
+
+      /* read the logo once, then keep one grain per dark pixel */
+      var buildDust = function () {
+        var box = dust.getBoundingClientRect();
+        dustW = Math.max(1, Math.round(box.width));
+        dustH = Math.max(1, Math.round(box.height));
+        dust.width = Math.round(dustW * dustDpr);
+        dust.height = Math.round(dustH * dustDpr);
+        dctx.setTransform(dustDpr, 0, 0, dustDpr, 0, 0);
+
+        /* the mark is contained in the frame: find the box it fills */
+        var natW = markImg.naturalWidth || 900;
+        var natH = markImg.naturalHeight || 617;
+        var natAspect = natW / natH;
+        var iw = dustW;
+        var ih = iw / natAspect;
+
+        if (ih > dustH) {
+          ih = dustH;
+          iw = ih * natAspect;
+        }
+
+        var ix = (dustW - iw) / 2;
+        var iy = (dustH - ih) / 2;
+        var grain = Math.max(1.4, Math.min(2.4, iw / 560));
+
+        var sw = Math.min(360, Math.max(180, Math.round(iw / 2.4)));
+        var sh = Math.max(1, Math.round(sw / natAspect));
+        var off = document.createElement("canvas");
+        off.width = sw;
+        off.height = sh;
+        var octx = off.getContext("2d");
+        octx.drawImage(markImg, 0, 0, sw, sh);
+        var px = octx.getImageData(0, 0, sw, sh).data;
+
+        grains = [];
+
+        for (var y = 0; y < sh; y += 1) {
+          for (var x = 0; x < sw; x += 1) {
+            var i = (y * sw + x) * 4;
+            var a = px[i + 3];
+            var lum = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
+
+            /* the logo sits on black: keep only the bright strokes */
+            if (a < 70 || lum < 46) continue;
+
+            var hx = ix + (x / sw) * iw;
+            var hy = iy + (y / sh) * ih;
+            var ang = Math.random() * Math.PI * 2;
+
+            /* entry: the grains come in from the two sides of the screen */
+            var left = Math.random() < 0.5;
+            var sx = left ? -20 - Math.random() * 70 : dustW + 20 + Math.random() * 70;
+            var sy = hy + (Math.random() - 0.5) * dustH * 0.16;
+
+            if (!intro) { sx = hx; sy = hy; }
+
+            grains.push({
+              hx: hx,
+              hy: hy,
+              sx: sx,
+              sy: sy,
+              delay: intro ? Math.random() * 0.7 + Math.abs(hx - sx) / dustW * 0.35 : 0,
+              ang: ang,
+              sp: Math.random() * 0.7 + 0.3,
+              ph: Math.random() * Math.PI * 2,
+              ox: 0,
+              oy: 0,
+              r: Math.random() * grain + grain * 0.7,
+              a: a / 255,
+              col: "rgb(" +
+                Math.min(255, Math.round(px[i] * 1.35 + 45)) + "," +
+                Math.min(255, Math.round(px[i + 1] * 1.35 + 45)) + "," +
+                Math.min(255, Math.round(px[i + 2] * 1.35 + 45)) + ")"
+            });
+          }
+        }
+
+        intro = false;
+      };
+
+      var drawDust = function (now) {
+        if (!dustStart) dustStart = now;
+        var t = (now - dustStart) / 1000;
+
+        dctx.clearRect(0, 0, dustW, dustH);
+
+        for (var k = 0; k < grains.length; k++) {
+          var g = grains[k];
+
+          /* each grain drifts out on its own slow wave, then settles back */
+          var wave = Math.sin(t * 0.5 + g.ph);
+          wave = wave > 0 ? wave * wave : 0;
+          var push = wave * 20 * g.sp;
+
+          /* each grain crosses in on its own beat, so the mark gathers */
+          var f = (t - g.delay) / 1.7;
+          f = f < 0 ? 0 : (f > 1 ? 1 : f);
+          var form = f * f * (3 - 2 * f);
+
+          var hx = g.hx + Math.cos(g.ang) * push;
+          var hy = g.hy + Math.sin(g.ang) * push;
+
+          var x = g.sx + (hx - g.sx) * form;
+          var y = g.sy + (hy - g.sy) * form;
+
+          /* the pointer pushes nearby grains away; they ease back after */
+          var tx = 0;
+          var ty = 0;
+
+          if (mouseOn) {
+            var ddx = x - mouseX;
+            var ddy = y - mouseY;
+            var d2 = ddx * ddx + ddy * ddy;
+
+            if (d2 < REACH * REACH) {
+              var d = Math.sqrt(d2) || 0.001;
+              var near = 1 - d / REACH;
+              var away = near * near * 58;
+              tx = (ddx / d) * away;
+              ty = (ddy / d) * away;
+            }
+          }
+
+          g.ox += (tx - g.ox) * 0.18;
+          g.oy += (ty - g.oy) * 0.18;
+
+          x += g.ox;
+          y += g.oy;
+
+          dctx.globalAlpha = Math.min(1, g.a * 1.9) * (0.62 + 0.38 * (1 - wave * 0.7));
+          dctx.fillStyle = g.col;
+          dctx.fillRect(x, y, g.r, g.r);
+        }
+
+        dctx.globalAlpha = 1;
+        window.requestAnimationFrame(drawDust);
+      };
+
+      window.addEventListener("mousemove", function (e) {
+        var r = dust.getBoundingClientRect();
+        mouseX = e.clientX - r.left;
+        mouseY = e.clientY - r.top;
+        mouseOn = mouseX > 0 && mouseX < r.width && mouseY > 0 && mouseY < r.height;
+      }, { passive: true });
+
+      var startDust = function () {
+        buildDust();
+        markEl.classList.add("is-dust");
+        window.requestAnimationFrame(drawDust);
+      };
+
+      if (markImg.complete && markImg.naturalWidth) startDust();
+      else markImg.addEventListener("load", startDust, { once: true });
+
+      var dustTimer = null;
+
+      window.addEventListener("resize", function () {
+        window.clearTimeout(dustTimer);
+        dustTimer = window.setTimeout(function () {
+          if (markEl.classList.contains("is-dust")) buildDust();
+        }, 240);
+      });
+    }
+
+    /* ---------------- derivable assets: tiles under the releases ----------------
+       One page serves every product, so the list is picked by the product id in
+       the address: original-merged.html?product=76742471 reads
+       assets/derivable-assets/76742471.txt. Each line holds a picture path, or
+       "path | name". Blank lines and lines starting with # are skipped. A
+       product with no list, or a list with no picture in it, keeps the block
+       off the page. */
+    var assetBlock = document.getElementById("assets-block");
+    var assetGrid = document.getElementById("asset-grid");
+    var PICTURE = /\.(png|jpe?g|webp|gif|avif)$/i;
+
+    /* a bare or site-root path is read from the site; a full address is kept */
+    function assetSrc(src) {
+      if (src.charAt(0) === "/" || src.slice(0, 2) === "//" || /^[a-z][a-z0-9+.-]*:/i.test(src)) {
+        return src;
+      }
+      return "../" + src.replace(/^\.\//, "");
+    }
+
+    /* the id can arrive as ?product=, ?id= or the address hash, since an embed
+       on another site may be built either way; only letters, digits, dash and
+       underscore survive, so it always makes a safe file name */
+    var embedParams = new URLSearchParams(window.location.search);
+    var productId = (embedParams.get("product") || embedParams.get("id") || window.location.hash.slice(1))
+      .replace(/[^0-9a-z_-]/gi, "");
+
+    if (assetBlock && assetGrid && productId) {
+      fetch("../assets/derivable-assets/" + productId + ".txt", { cache: "no-store" })
+        .then(function (res) { return res.ok ? res.text() : ""; })
+        .then(function (raw) {
+          var tiles = String(raw || "")
+            .split(/\r?\n/)
+            .map(function (line) { return line.trim(); })
+            .filter(function (line) { return line && line.charAt(0) !== "#"; })
+            .map(function (line) {
+              var bar = line.indexOf("|");
+              var src = (bar < 0 ? line : line.slice(0, bar)).trim();
+              /* a ?query or #fragment rides along, so test the file alone */
+              var file = src.split(/[?#]/)[0];
+
+              if (!PICTURE.test(file)) return null;
+
+              return {
+                src: src,
+                name: (bar < 0 ? "" : line.slice(bar + 1).trim())
+                  || file.replace(/^.*\//, "").replace(/\.[^.]+$/, "")
+              };
+            })
+            .filter(Boolean);
+
+          /* no pictures: no block, no heading, no gap */
+          if (!tiles.length) return;
+
+          tiles.forEach(function (tile) {
+            var li = document.createElement("li");
+            var link = document.createElement("a");
+            var frame = document.createElement("span");
+            var picture = document.createElement("img");
+            var name = document.createElement("span");
+
+            link.className = "asset-tile";
+            link.href = assetSrc(tile.src);
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            frame.className = "asset-tile__frame";
+            /* the name under the picture already says what it is */
+            picture.alt = "";
+            picture.src = link.href;
+            picture.loading = "lazy";
+            picture.decoding = "async";
+
+            name.className = "asset-tile__name";
+            name.textContent = tile.name;
+
+            frame.appendChild(picture);
+            link.appendChild(frame);
+            link.appendChild(name);
+            li.appendChild(link);
+            assetGrid.appendChild(li);
+          });
+
+          assetBlock.hidden = false;
+
+          /* the heading fades up and its marker band sweeps in, as the other
+             section headings do when they come into view */
+          window.requestAnimationFrame(function () {
+            assetBlock.querySelector(".col__head").classList.add("is-in");
+          });
+        })
+        .catch(function () { /* no readable list: the block stays off the page */ });
+    }
+
+    /* the footer is fixed: keep it from covering the end of the page */
+    var footEl = document.querySelector(".foot");
+
+    function padForFoot() {
+      if (!footEl) return;
+      document.body.style.paddingBottom = Math.ceil(footEl.getBoundingClientRect().height) + "px";
+    }
+
+    padForFoot();
+    window.addEventListener("resize", padForFoot);
+
+    /* ---------------- creator stack: fit the rail height ---------------- */
+    var deckEl = document.querySelector(".deck");
+    var railEl = document.querySelector(".creators-rail");
+
+    function fitFan() {
+      if (!deckEl || !railEl) return;
+      deckEl.style.removeProperty("--overlap");
+
+      var cards = deckEl.querySelectorAll(".deck__item");
+      if (cards.length < 2) return;
+
+      var box = window.getComputedStyle(railEl);
+      var avail = railEl.clientHeight - (parseFloat(box.paddingTop) || 0) - (parseFloat(box.paddingBottom) || 0);
+      var cardH = cards[0].offsetHeight;
+      if (!avail || !cardH) return;
+
+      var step = (avail - cardH) / (cards.length - 1);
+      step = Math.max(26, Math.min(cardH + 6, step));
+
+      deckEl.style.setProperty("--overlap", (cardH - step).toFixed(1) + "px");
+    }
+
+    fitFan();
+    window.addEventListener("resize", fitFan);
+    window.addEventListener("load", fitFan);
+
+    /* ---------------- product carousel: drifts, rests on hover ---------------- */
+    var rail = document.querySelector(".release-list");
+
+    if (rail) {
+      var dir = 1;
+      var rest = false;
+      var speed = 0.42;
+      var speedNow = 0;
+      var carry = 0;
+      var goalLeft = null;
+      var glideSpeed = 0;
+
+      var drift = function () {
+        var goal = rest || calmNow() ? 0 : speed;
+
+        /* ease the speed toward the goal: soft stop, soft start */
+        speedNow += (goal - speedNow) * 0.055;
+        if (speedNow < 0.004) speedNow = 0;
+
+        if (goalLeft !== null) {
+          /* ease over to show the hovered card whole: ramp up, then settle */
+          var gap = goalLeft - rail.scrollLeft;
+
+          if (Math.abs(gap) <= 1) {
+            rail.scrollLeft = goalLeft;
+            goalLeft = null;
+            glideSpeed = 0;
+            carry = 0;
+          } else {
+            /* about twice the natural drift speed, in fractions of a pixel */
+            var want = (gap > 0 ? 1 : -1) * Math.min(0.9, Math.abs(gap) * 0.06);
+            glideSpeed += (want - glideSpeed) * 0.12;
+
+            carry += glideSpeed;
+
+            var move = Math.trunc(carry);
+            if (move !== 0) {
+              carry -= move;
+              rail.scrollLeft += move;
+            }
+          }
+        } else if (speedNow > 0) {
+          carry += dir * speedNow;
+
+          /* keep the fraction, so whole pixels still move on every browser */
+          var step = Math.trunc(carry);
+
+          if (step !== 0) {
+            carry -= step;
+            var max = rail.scrollWidth - rail.clientWidth;
+
+            if (max > 2) {
+              var next = rail.scrollLeft + step;
+
+              if (next >= max) { rail.scrollLeft = max; dir = -1; carry = 0; }
+              else if (next <= 0) { rail.scrollLeft = 0; dir = 1; carry = 0; }
+              else { rail.scrollLeft = next; }
+            }
+          }
+        } else {
+          carry = 0;
+        }
+
+        window.requestAnimationFrame(drift);
+      };
+
+      /* a card that is part way off the edge glides back into view */
+      var showWhole = function (card) {
+        var box = rail.getBoundingClientRect();
+        var r = card.getBoundingClientRect();
+        var left = r.left - box.left;
+        var right = left + r.width;
+        var max = rail.scrollWidth - rail.clientWidth;
+        var goal = rail.scrollLeft;
+
+        if (left < 0) goal = rail.scrollLeft + left;
+        else if (right > rail.clientWidth) goal = rail.scrollLeft + (right - rail.clientWidth);
+
+        goal = Math.max(0, Math.min(max, goal));
+        goalLeft = Math.abs(goal - rail.scrollLeft) < 1 ? null : goal;
+      };
+
+      Array.prototype.forEach.call(rail.children, function (card) {
+        card.addEventListener("mouseenter", function () { showWhole(card); });
+      });
+
+      var hold = function () { rest = true; };
+
+      var release = function () {
+        rest = false;
+        goalLeft = null;
+        glideSpeed = 0;
+        carry = 0;
+      };
+
+      rail.addEventListener("mouseenter", hold);
+      rail.addEventListener("mouseleave", release);
+      rail.addEventListener("focusin", hold);
+      rail.addEventListener("focusout", release);
+      rail.addEventListener("touchstart", hold, { passive: true });
+      rail.addEventListener("touchend", release, { passive: true });
+      rail.addEventListener("touchcancel", release, { passive: true });
+
+      window.requestAnimationFrame(drift);
+    }
+  })();
+</script>
+</body>
+</html>

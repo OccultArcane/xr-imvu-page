@@ -1,5 +1,49 @@
 [
   {
+    "id": "76742471",
+    "name": "𝕩𝕣 nwo ether",
+    "price": 724,
+    "image": "https://userimages01-akm.imvu.com/productdata/images_31bc32d43dec5ef7e1eee85315ddcd8b.png",
+    "src": "assets/products/76742471.webp",
+    "url": "https://www.imvu.com/shop/product.php?products_id=76742471",
+    "imageStyle": 3,
+    "imageHash": "bbe3cb0b577c2a100b337409404679bb07a7f9a8d0db3df036021eaa53cb0070",
+    "imageModified": "Sat, 05 Dec 2026 22:21:02 GMT"
+  },
+  {
+    "id": "76742450",
+    "name": "𝕩𝕣 nwo dark",
+    "price": 724,
+    "image": "https://userimages01-akm.imvu.com/productdata/images_bc862c32d872141b690357fc128c8fd3.png",
+    "src": "assets/products/76742450.webp",
+    "url": "https://www.imvu.com/shop/product.php?products_id=76742450",
+    "imageStyle": 3,
+    "imageHash": "fe1f1ecdd667980d24b6823eedf8793f37bd10375d53a50ca702931c5e8de2e4",
+    "imageModified": "Sat, 05 Dec 2026 22:18:48 GMT"
+  },
+  {
+    "id": "76732642",
+    "name": "𝕩𝕣 aki dark",
+    "price": 724,
+    "image": "https://userimages03-akm.imvu.com/productdata/images_3bcbe165272d866b32bb2780e713e8c8.png",
+    "src": "assets/products/76732642.webp",
+    "url": "https://www.imvu.com/shop/product.php?products_id=76732642",
+    "imageStyle": 3,
+    "imageHash": "4d3e7501e84290234c802baaec5136a5c643b05cf4501d30ec6a559af9684523",
+    "imageModified": "Fri, 04 Dec 2026 22:08:05 GMT"
+  },
+  {
+    "id": "76732600",
+    "name": "𝕩𝕣 aki ether",
+    "price": 724,
+    "image": "https://userimages03-akm.imvu.com/productdata/images_6ff96e0863159016e31dd02f3ad71de8.png",
+    "src": "assets/products/76732600.webp",
+    "url": "https://www.imvu.com/shop/product.php?products_id=76732600",
+    "imageStyle": 3,
+    "imageHash": "d982b137740906e11451e244d229851475ad1a133592b66ae3ac870c22884ecd",
+    "imageModified": "Fri, 04 Dec 2026 22:04:16 GMT"
+  },
+  {
     "id": "76675837",
     "name": "𝕩𝕣 drk smart",
     "price": 724,
@@ -42,49 +86,5 @@
     "imageStyle": 3,
     "imageHash": "33bea1137199b832c7cc6fcbbe4935c4635105df496174b544bc4325f670346b",
     "imageModified": "Fri, 27 Nov 2026 14:14:27 GMT"
-  },
-  {
-    "id": "76660047",
-    "name": "𝕩𝕣 docs dark",
-    "price": 724,
-    "image": "https://userimages05-akm.imvu.com/productdata/images_f2a5a9e94f68a564256cd1f571fdd666.png",
-    "src": "assets/products/76660047.webp",
-    "url": "https://www.imvu.com/shop/product.php?products_id=76660047",
-    "imageStyle": 3,
-    "imageHash": "b497d26954dd8ab0dd4ada100006c76e0647132993f09f12d761b7699490ae8a",
-    "imageModified": "Fri, 27 Nov 2026 14:01:52 GMT"
-  },
-  {
-    "id": "76645672",
-    "name": "𝕩𝕣 elux dark",
-    "price": 724,
-    "image": "https://userimages02-akm.imvu.com/productdata/images_626f1fbd2d80b649c95d9cd52e5de1b9.png",
-    "src": "assets/products/76645672.webp",
-    "url": "https://www.imvu.com/shop/product.php?products_id=76645672",
-    "imageStyle": 3,
-    "imageHash": "e9f063abbf260a0c78a6f2d29febfaebf8a85b3b4b930247ee32b4501c25b71d",
-    "imageModified": "Wed, 25 Nov 2026 21:16:03 GMT"
-  },
-  {
-    "id": "76645648",
-    "name": "𝕩𝕣 elux ether",
-    "price": 724,
-    "image": "https://userimages03-akm.imvu.com/productdata/images_b83f1d43965d43d429e4466f0ff27514.png",
-    "src": "assets/products/76645648.webp",
-    "url": "https://www.imvu.com/shop/product.php?products_id=76645648",
-    "imageStyle": 3,
-    "imageHash": "5870ab6471ddee4fccf020f6a11d90edcd74ad1ad7dc40bdddc5953910dfdbb4",
-    "imageModified": "Wed, 25 Nov 2026 21:13:10 GMT"
-  },
-  {
-    "id": "76645147",
-    "name": "𝕩𝕣 skate dark",
-    "price": 724,
-    "image": "https://userimages02-akm.imvu.com/productdata/images_fea8734a91eca64eefdb9aa13755cd50.png",
-    "src": "assets/products/76645147.webp",
-    "url": "https://www.imvu.com/shop/product.php?products_id=76645147",
-    "imageStyle": 3,
-    "imageHash": "62717e0aeb50ab998675acf9d492c00eec4eb6929a5324f6e8756e98ce0298a7",
-    "imageModified": "Sat, 28 Nov 2026 01:58:01 GMT"
   }
 ]
