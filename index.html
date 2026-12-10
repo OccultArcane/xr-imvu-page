@@ -548,7 +548,9 @@
        picture is behind, and a dark one hides the name. */
     Array.prototype.forEach.call(document.querySelectorAll(".marker"), function (marker) {
       if (marker.closest(".deck__name")) return;
-      punchPlate(marker, ".marker__ink", true);
+      /* no growth: the plate is the marker's own box, so the band hugs its words
+         the way the band did and does not reach into the line above */
+      punchPlate(marker, ".marker__ink", false);
     });
 
     /* the words move when a web font lands, so the holes follow it */

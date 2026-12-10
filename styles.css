@@ -775,6 +775,10 @@ p, h1, h2, h3 { margin: 0; }
 /* the band on the words sweeps from the far edge, not the near one */
 .rail__label .marker::before { transform-origin: 100% 50%; }
 
+/* the label runs down the page, so its glyphs are wider than the line box the
+   band is cut from: a little air on that axis keeps the letters whole */
+.rail__label .marker { padding-block: 0.09em; }
+
 .rail__label:focus-visible {
   outline: 1px solid var(--white-soft);
   outline-offset: 4px;
