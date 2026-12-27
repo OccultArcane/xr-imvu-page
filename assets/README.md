@@ -12,7 +12,7 @@ The page has five parts, top to bottom:
 - **The bar** — the creator's status dot and word, the clock and date, and the
   three channel links. The bar is the same at every width.
 - **The creator rail** — the button "Shop these creators" down the left, with the
-  five creator cards. Hovering or focusing the words opens the cards onto an
+  six creator cards. Hovering or focusing the words opens the cards onto an
   arch; the cards grow, the panel gives up the room, and the whole thing fits in
   the frame. Below 760px the arch is off and the cards stay stacked.
 - **The drop panel** — "weekly / DROP" on the left, the countdown ticket on the
@@ -51,7 +51,7 @@ it, so the background, the mark and the contours fill the letters rather than a
 second ink lying on the band. The band keeps its ragged edge and sweeps in from
 its own edge.
 
-The five creator names keep their ink instead. Their chip is a black band over a
+The six creator names keep their ink instead. Their chip is a black band over a
 portrait, and a hole there would show whichever picture is behind it — a dark
 portrait would swallow the name.
 
