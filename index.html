@@ -888,10 +888,12 @@
       var bandBottom = (footEl ? footEl.getBoundingClientRect().top : vh) - margin;
       var gap = Math.max(6, Math.round(vh * 0.012));
 
-      /* an open card: as tall as the band and the count allow, and a little
-         wider than tall, so the picture and the whole name both read */
+      /* an open card: as tall as the band and the count allow, and wider than
+         tall: the width comes from the frame's height, not from the count, so
+         six cards on a 600px frame keep the room five cards had for the
+         picture and the whole name */
       var cardH = Math.max(24, Math.floor((bandBottom - bandTop - gap * (n - 1)) / n) - 8);
-      var cardW = Math.round(cardH * 1.1);
+      var cardW = Math.max(Math.round(cardH * 1.1), Math.round(vh * 0.155));
       /* the closed width, the same as clamp(26px, 4.8vh, 42px) in the styles:
          read here, so the arch is right even while the tiles still shrink */
       var smallW = Math.min(42, Math.max(26, vh * 0.048));
