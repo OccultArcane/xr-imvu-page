@@ -103,6 +103,7 @@ Also in `tools/`:
 | `tools/track-status.py` | Writes `assets/status.json` from IMVU, once or as a watcher |
 | `tools/test_track_status.py` | Covers the watcher's rules, and the preview server's refusals |
 | `tools/serve.py` | Serves the page for preview with the stylesheet stamped by its own modification time |
+| `tools/refresh-products.py` | Asks the shop for the eight newest listings, rebuilds their pictures into `assets/products/` and rewrites `assets/products.json`; the release cards in `index.html` are then laid out from that list |
 
 ## Running the checks
 
